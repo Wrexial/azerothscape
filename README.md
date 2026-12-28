@@ -8,7 +8,7 @@ Built with **React 18 + Three.js + Vite**, fully client-side, saved automaticall
 > **Play now:** https://azerothscape.netlify.app  
 > **Source:** https://github.com/Wrexial/azerothscape
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/8f2b5b1c-0000-0000-0000-000000000000/deploy-status)](https://app.netlify.com/projects/azerothscape)
+[![Netlify Status](https://api.netlify.com/api/v1/badges/b246efb3-c3f3-4142-b9fb-3b27215dbe12/deploy-status)](https://app.netlify.com/projects/azerothscape)
 
 > **Fan-made, non-commercial project.** World of Warcraft and its characters are trademarks and copyrights of Blizzard Entertainment. This project is not affiliated with or endorsed by Blizzard. All art, models, terrain, effects and sounds are original and generated in code — no Blizzard assets are included.
 
@@ -46,7 +46,7 @@ Built with **React 18 + Three.js + Vite**, fully client-side, saved automaticall
 
 ### A living 3D world
 - **True 3D, no game engine needed** — procedural low-poly terrain, water, clouds, biome-coloured vertex terrain and a third-person orbit camera built with Three.js.
-- **Six zones, one seamless continent**: The Crossroads (central hub), Elwynn Vale (lush forest, Lv 1–10), Durotar Wastes (red canyons, Lv 8–20), Ashenvale Glade (dark twilight forest, Lv 18–32), Tanaris Dunes (desert, Lv 30–46) and Icecrown Peaks (frozen mountains, Lv 46–60). Each zone has its own sky, fog, terrain palette, trees, mobs, mobs and mood.
+- **Six zones, one seamless continent**: The Crossroads (central hub), Elwynn Vale (lush forest, Lv 1–10), Durotar Wastes (red canyons, Lv 8–20), Ashenvale Glade (dark twilight forest, Lv 18–32), Tanaris Dunes (desert, Lv 30–46) and Icecrown Peaks (frozen mountains, Lv 46–60). Each zone has its own sky, fog, terrain palette, trees, mobs and mood.
 - **Towns with landmarks**: every hub has a quest giver, vendor, banker, flight master, furnace, anvil, cooking fire, a glowing rune shrine, lamp posts, crates, barrels, houses and a flight roost. Click stations to jump straight into crafting.
 - **Click-to-move, RuneScape style**: click the ground to walk, click trees/ore/herbs/fishing ripples/dig sites to gather, click monsters to attack, click NPCs to talk. Also supports WASD, camera orbit (drag / Q / E), zoom (wheel / pinch), and touch.
 - **Atmosphere**: zone-blended sky and fog, animated water, drifting clouds, swaying trees, rippling fishing spots, flickering fires, rotating rune crystals, and glowing spell effects.

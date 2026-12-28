@@ -13,7 +13,8 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PORT = Number(process.env.SMOKE_PORT || 4174);
 const DEBUG_PORT = Number(process.env.SMOKE_DEBUG_PORT || 9344);
-const BASE = `http://127.0.0.1:${PORT}`;
+const LIVE_URL = process.env.SMOKE_URL || null;
+const BASE = LIVE_URL || `http://127.0.0.1:${PORT}`;
 const OUT_DIR = path.join(ROOT, 'smoke-out');
 
 const BROWSER_CANDIDATES = [
@@ -96,7 +97,7 @@ function createCdp(wsUrl) {
 }
 
 async function main() {
-  if (!existsSync(path.join(ROOT, 'dist', 'index.html'))) {
+  if (!LIVE_URL && !existsSync(path.join(ROOT, 'dist', 'index.html'))) {
     throw new Error('dist/index.html missing — run npm run build first.');
   }
   const browserPath = BROWSER_CANDIDATES.find((p) => existsSync(p));
@@ -104,11 +105,13 @@ async function main() {
   mkdirSync(OUT_DIR, { recursive: true });
 
   const userDataDir = mkdtempSync(path.join(os.tmpdir(), 'azerothscape-smoke-'));
-  const preview = spawn(
-    process.execPath,
-    [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'],
-    { cwd: ROOT, stdio: 'ignore' },
-  );
+  const preview = LIVE_URL
+    ? null
+    : spawn(
+        process.execPath,
+        [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'],
+        { cwd: ROOT, stdio: 'ignore' },
+      );
   let browser = null;
   let cdp = null;
   try {
@@ -393,7 +396,7 @@ async function main() {
       /* ignore */
     }
     try {
-      preview.kill();
+      preview?.kill();
     } catch {
       /* ignore */
     }

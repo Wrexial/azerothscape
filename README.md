@@ -157,7 +157,7 @@ npm run smoke     # build + headless Chrome/Edge end-to-end playthrough (screens
 
 ### Deploying
 
-- **Netlify**: static build (`npm run build`, publish `dist`), configured in `netlify.toml` with SPA redirects and immutable asset caching. The live site is https://azerothscape.netlify.app.
+- **Netlify**: static build (`npm run build`, publish `dist`), configured in `netlify.toml` with SPA redirects and immutable asset caching. The live site is https://azerothscape.netlify.app. The project is linked to this GitHub repo (deploy key + repo webhook), so every push to `main` triggers a production deploy automatically.
 - **GitHub**: `main` is the deploy branch; `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `npm run build` on Node 20 for every push/PR.
 
 ---
@@ -165,7 +165,7 @@ npm run smoke     # build + headless Chrome/Edge end-to-end playthrough (screens
 ## Architecture
 
 ```
-farm/  (azerothscape)
+azerothscape/
 ├── index.html                  meta, fonts, favicon, manifest
 ├── netlify.toml                build + SPA redirects + asset caching
 ├── vite.config.js              React plugin + manual chunks (three / react / game data)
@@ -212,7 +212,7 @@ farm/  (azerothscape)
 
 ## Testing
 
-- **22 node:test suites** (unit + data integrity) run in ~0.2s:
+- **22 node:test tests** (unit + data integrity) run in ~0.2s:
   - data tests validate every ability, spec, item, recipe, quest, giver, mob spawn, node placement, lake, zone and reward reference.
   - engine tests cover all 10 class starter kits, levelling/spec/talents, auto-attack combat + loot + respawns, ability costs/GCD/cooldowns/range/DoTs, shield/HoT/buff interactions, rogue combo points, AoE, gathering/depletion/respawn/quest completion, fishing + cooking + alchemy + consumables, smithing + gear + disenchanting + scrolls, overflow/bank/vendoring, travel/hearthstone/mount restrictions, death/release, pets/expiry, boss enrage, save round-trips and ability reachability at level 60.
 - **Browser smoke test** (`npm run smoke`) verifies the real build in headless Chrome/Edge with WebGL and 22 end-to-end checks; see `scripts/smoke.mjs`.

@@ -55,5 +55,5 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm test`, `npm run build` on No
 
 - GitHub remote: `origin https://github.com/Wrexial/azerothscape.git` (branch `main`); CI workflow `.github/workflows/ci.yml`.
 - Netlify site: `azerothscape` → https://azerothscape.netlify.app (linked via `.netlify/state.json`, which is git-ignored). `netlify.toml`: build `npm run build`, publish `dist`, Node 20, SPA redirect `/* → /index.html`, immutable caching for `/assets/*`.
-- Deploy with `npm run build && netlify deploy --prod --dir=dist`; redeploy after changes.
+- Continuous deployment is linked: the site has a GitHub deploy key and a repo webhook (`https://api.netlify.com/hooks/github`), so pushing to `main` automatically runs a Netlify build. For a manual deploy: `npm run build && netlify deploy --prod --dir=dist`.
 - Never commit `dist/`, `node_modules/`, `.netlify/`, `smoke-out/`, or `.env*`.

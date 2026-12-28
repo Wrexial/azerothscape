@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a1226"/>
+      <stop offset="55%" stop-color="#2b1f3f"/>
+      <stop offset="100%" stop-color="#0e1424"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#c8862e" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#c8862e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <text x="600" y="255" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="92" fill="#ffd66b" letter-spacing="6">AZEROTHSCAPE</text>
+  <text x="600" y="322" text-anchor="middle" font-family="Verdana, sans-serif" font-size="28" fill="#e8e2d4">A 3D RuneScape-style skilling &amp; raiding RPG</text>
+  <text x="600" y="392" text-anchor="middle" font-family="Verdana, sans-serif" font-size="23" fill="#b9b2d8">10 Classes · 133 Abilities · 21 Skills · 5 Zones · 5 Bosses · 18 Quests</text>
+  <g transform="translate(600 500)" fill="none" stroke="#ffd66b" stroke-width="4" opacity="0.9">
+    <circle r="54"/>
+    <path d="M0 -34 L10 -10 L34 -7 L16 9 L21 32 L0 20 L-21 32 L-16 9 L-34 -7 L-10 -10 Z" fill="#c8862e"/>
+  </g>
+</svg>

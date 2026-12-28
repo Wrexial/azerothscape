@@ -1,0 +1,701 @@
+// Static world content: zones, gathering node types, monsters, NPCs and quests.
+
+export const WORLD_HALF = 280;
+
+export const ZONES = {
+  crossroads: {
+    id: 'crossroads',
+    name: 'The Crossroads',
+    hubName: 'The Crossroads',
+    biome: 'plains',
+    levelRange: [1, 60],
+    center: { x: 0, z: 12 },
+    radius: 42,
+    hubScale: 1.5,
+    desc: 'A bustling neutral town at the heart of the world. Bank, vendors, flight master and the start of every adventure.',
+    accent: '#d9b45a',
+    sky: '#86b8e8',
+    fog: '#c3dcef',
+  },
+  elwynn: {
+    id: 'elwynn',
+    name: 'Elwynn Vale',
+    hubName: 'Goldshire',
+    biome: 'forest',
+    levelRange: [1, 10],
+    center: { x: -120, z: 105 },
+    radius: 88,
+    hubScale: 1,
+    desc: 'Gentle green woodlands of boars, wolves and kobold trouble. A fine place for new adventurers.',
+    accent: '#6faa4c',
+    sky: '#79b7ec',
+    fog: '#b9dbf0',
+  },
+  durotar: {
+    id: 'durotar',
+    name: 'Durotar Wastes',
+    hubName: 'Razor Hill',
+    biome: 'redrock',
+    levelRange: [8, 20],
+    center: { x: 122, z: 105 },
+    radius: 88,
+    hubScale: 1,
+    desc: 'Sun-scorched red canyons crawling with scorpions, centaur raiders and quilboar thornweavers.',
+    accent: '#c26a3f',
+    sky: '#e0a070',
+    fog: '#e6b58e',
+  },
+  ashenvale: {
+    id: 'ashenvale',
+    name: 'Ashenvale Glade',
+    hubName: 'Astranaar',
+    biome: 'darkforest',
+    levelRange: [18, 32],
+    center: { x: -122, z: -90 },
+    radius: 88,
+    hubScale: 1,
+    desc: 'An ancient twilight forest of furbolg, satyrs and giant spiders beneath a teal canopy.',
+    accent: '#3f8f74',
+    sky: '#37626b',
+    fog: '#4f8483',
+  },
+  tanaris: {
+    id: 'tanaris',
+    name: 'Tanaris Dunes',
+    hubName: 'Gadgetzan',
+    biome: 'desert',
+    levelRange: [30, 46],
+    center: { x: 122, z: -90 },
+    radius: 88,
+    hubScale: 1,
+    desc: 'Endless golden dunes hiding ogres, basilisks, silithid and ancient dig sites.',
+    accent: '#d9b05f',
+    sky: '#93c6e8',
+    fog: '#e3cc98',
+  },
+  icecrown: {
+    id: 'icecrown',
+    name: 'Icecrown Peaks',
+    hubName: 'Argent Post',
+    biome: 'snow',
+    levelRange: [46, 60],
+    center: { x: 0, z: -178 },
+    radius: 86,
+    hubScale: 1,
+    desc: 'Frozen, haunted peaks where the Lich Lord’s echo still whispers from the ice.',
+    accent: '#a8c8ea',
+    sky: '#7d98bd',
+    fog: '#cfdcec',
+  },
+};
+
+export const ZONE_IDS = Object.keys(ZONES);
+export const WILD_ZONE_IDS = ZONE_IDS.filter((id) => id !== 'crossroads');
+
+// ---------------------------------------------------------------------------
+// Lakes (relative to zone center)
+// ---------------------------------------------------------------------------
+
+export const LAKE_DEFS = [
+  { id: 'lake_elwynn', zoneId: 'elwynn', dx: -38, dz: -30, radius: 16, fishNode: 'fish_minnow' },
+  { id: 'lake_durotar', zoneId: 'durotar', dx: -38, dz: 30, radius: 13, fishNode: 'fish_trout' },
+  { id: 'lake_ashenvale', zoneId: 'ashenvale', dx: 38, dz: -30, radius: 16, fishNode: 'fish_salmon' },
+  { id: 'lake_tanaris', zoneId: 'tanaris', dx: 40, dz: 30, radius: 15, fishNode: 'fish_redgill' },
+  { id: 'lake_icecrown', zoneId: 'icecrown', dx: -38, dz: -24, radius: 14, fishNode: 'fish_frostfin' },
+];
+
+// ---------------------------------------------------------------------------
+// Gathering nodes
+// ---------------------------------------------------------------------------
+
+export const NODE_TYPES = {
+  tree_oak: { name: 'Oak Tree', kind: 'tree', skill: 'woodcutting', icon: '🪓', levelReq: 1, xp: 20, item: 'oakLog', qty: 1, charges: 3, respawn: 14, color: '#3f7a35', accent: '#6ab04c' },
+  tree_willow: { name: 'Willow Tree', kind: 'tree', skill: 'woodcutting', icon: '🪓', levelReq: 10, xp: 35, item: 'willowLog', qty: 1, charges: 3, respawn: 15, color: '#3d7a52', accent: '#79c98a' },
+  tree_maple: { name: 'Maple Tree', kind: 'tree', skill: 'woodcutting', icon: '🪓', levelReq: 25, xp: 55, item: 'mapleLog', qty: 1, charges: 4, respawn: 16, color: '#356b3f', accent: '#e0863a' },
+  tree_yew: { name: 'Yew Tree', kind: 'tree', skill: 'woodcutting', icon: '🪓', levelReq: 40, xp: 80, item: 'yewLog', qty: 1, charges: 4, respawn: 18, color: '#2c5c3a', accent: '#b98a3c' },
+  tree_magic: { name: 'Magic Tree', kind: 'tree', skill: 'woodcutting', icon: '🪓', levelReq: 55, xp: 110, item: 'magicLog', qty: 1, charges: 4, respawn: 20, color: '#2f5560', accent: '#7dd3fc' },
+  tree_frostbark: { name: 'Frostbark Tree', kind: 'tree', skill: 'woodcutting', icon: '🪓', levelReq: 70, xp: 140, item: 'frostbarkLog', qty: 1, charges: 5, respawn: 22, color: '#5b7f9e', accent: '#e0f2ff' },
+
+  ore_copper: { name: 'Copper Vein', kind: 'ore', skill: 'mining', icon: '⛏️', levelReq: 1, xp: 18, item: 'copperOre', qty: 1, charges: 3, respawn: 18, color: '#8a8f98', accent: '#d98c5f' },
+  ore_tin: { name: 'Tin Vein', kind: 'ore', skill: 'mining', icon: '⛏️', levelReq: 10, xp: 30, item: 'tinOre', qty: 1, charges: 3, respawn: 19, color: '#8a8f98', accent: '#c7d2dd' },
+  ore_iron: { name: 'Iron Vein', kind: 'ore', skill: 'mining', icon: '⛏️', levelReq: 20, xp: 45, item: 'ironOre', qty: 1, charges: 3, respawn: 20, color: '#7c7f88', accent: '#b06a52' },
+  ore_mithril: { name: 'Mithril Vein', kind: 'ore', skill: 'mining', icon: '⛏️', levelReq: 35, xp: 65, item: 'mithrilOre', qty: 1, charges: 4, respawn: 22, color: '#6d7b8c', accent: '#7fe3c4' },
+  ore_adamantite: { name: 'Adamantite Vein', kind: 'ore', skill: 'mining', icon: '⛏️', levelReq: 45, xp: 85, item: 'adamantiteOre', qty: 1, charges: 4, respawn: 24, color: '#5e6b72', accent: '#7dd06e' },
+  ore_runite: { name: 'Runite Vein', kind: 'ore', skill: 'mining', icon: '⛏️', levelReq: 55, xp: 110, item: 'runiteOre', qty: 1, charges: 4, respawn: 26, color: '#4e5d74', accent: '#7fb8ff' },
+
+  herb_peacebloom: { name: 'Peacebloom', kind: 'herb', skill: 'herbalism', icon: '🌿', levelReq: 1, xp: 15, item: 'peacebloom', qty: 1, charges: 2, respawn: 12, color: '#fef08a', accent: '#4ade80' },
+  herb_silverleaf: { name: 'Silverleaf', kind: 'herb', skill: 'herbalism', icon: '🌿', levelReq: 10, xp: 25, item: 'silverleaf', qty: 1, charges: 2, respawn: 13, color: '#a7f3d0', accent: '#34d399' },
+  herb_mageroyal: { name: 'Mageroyal', kind: 'herb', skill: 'herbalism', icon: '🌿', levelReq: 25, xp: 45, item: 'mageroyal', qty: 1, charges: 2, respawn: 14, color: '#f472b6', accent: '#22c55e' },
+  herb_sungrass: { name: 'Sungrass', kind: 'herb', skill: 'herbalism', icon: '🌿', levelReq: 40, xp: 70, item: 'sungrass', qty: 1, charges: 2, respawn: 16, color: '#fbbf24', accent: '#65a30d' },
+  herb_icecap: { name: 'Icecap', kind: 'herb', skill: 'herbalism', icon: '🌿', levelReq: 55, xp: 100, item: 'icecap', qty: 1, charges: 2, respawn: 18, color: '#bae6fd', accent: '#60a5fa' },
+
+  fish_minnow: { name: 'Fishing Spot (Minnow)', kind: 'fish', skill: 'fishing', icon: '🎣', levelReq: 1, xp: 15, item: 'rawMinnow', qty: 1, charges: 0, respawn: 0, color: '#38bdf8', accent: '#e0f2fe' },
+  fish_trout: { name: 'Fishing Spot (Trout)', kind: 'fish', skill: 'fishing', icon: '🎣', levelReq: 10, xp: 28, item: 'rawTrout', qty: 1, charges: 0, respawn: 0, color: '#38bdf8', accent: '#bae6fd' },
+  fish_salmon: { name: 'Fishing Spot (Salmon)', kind: 'fish', skill: 'fishing', icon: '🎣', levelReq: 25, xp: 50, item: 'rawSalmon', qty: 1, charges: 0, respawn: 0, color: '#38bdf8', accent: '#a5f3fc' },
+  fish_redgill: { name: 'Fishing Spot (Redgill)', kind: 'fish', skill: 'fishing', icon: '🎣', levelReq: 40, xp: 75, item: 'rawRedgill', qty: 1, charges: 0, respawn: 0, color: '#38bdf8', accent: '#fca5a5' },
+  fish_frostfin: { name: 'Fishing Spot (Frostfin)', kind: 'fish', skill: 'fishing', icon: '🎣', levelReq: 55, xp: 105, item: 'rawFrostfin', qty: 1, charges: 0, respawn: 0, color: '#7dd3fc', accent: '#f0f9ff' },
+
+  dig_relic: { name: 'Dig Site', kind: 'dig', skill: 'archaeology', icon: '🏺', levelReq: 1, xp: 30, item: null, qty: 1, charges: 3, respawn: 26, color: '#d9b05f', accent: '#fde68a' },
+};
+
+/** Where node clusters spawn. Distances are from the zone hub center. */
+export const NODE_PLACEMENTS = [
+  { zone: 'crossroads', type: 'tree_oak', count: 5, min: 45, max: 55 },
+  { zone: 'crossroads', type: 'ore_copper', count: 5, min: 45, max: 55 },
+  { zone: 'crossroads', type: 'herb_peacebloom', count: 4, min: 45, max: 55 },
+
+  { zone: 'elwynn', type: 'tree_oak', count: 16 },
+  { zone: 'elwynn', type: 'tree_willow', count: 8 },
+  { zone: 'elwynn', type: 'ore_copper', count: 8 },
+  { zone: 'elwynn', type: 'ore_tin', count: 6 },
+  { zone: 'elwynn', type: 'herb_peacebloom', count: 8 },
+  { zone: 'elwynn', type: 'herb_silverleaf', count: 6 },
+
+  { zone: 'durotar', type: 'tree_oak', count: 6 },
+  { zone: 'durotar', type: 'tree_willow', count: 5 },
+  { zone: 'durotar', type: 'ore_tin', count: 7 },
+  { zone: 'durotar', type: 'ore_iron', count: 6 },
+  { zone: 'durotar', type: 'herb_silverleaf', count: 7 },
+  { zone: 'durotar', type: 'herb_peacebloom', count: 4 },
+
+  { zone: 'ashenvale', type: 'tree_maple', count: 13 },
+  { zone: 'ashenvale', type: 'tree_yew', count: 8 },
+  { zone: 'ashenvale', type: 'ore_iron', count: 7 },
+  { zone: 'ashenvale', type: 'ore_mithril', count: 6 },
+  { zone: 'ashenvale', type: 'herb_mageroyal', count: 8 },
+  { zone: 'ashenvale', type: 'herb_silverleaf', count: 5 },
+
+  { zone: 'tanaris', type: 'tree_yew', count: 5 },
+  { zone: 'tanaris', type: 'tree_magic', count: 4 },
+  { zone: 'tanaris', type: 'ore_mithril', count: 7 },
+  { zone: 'tanaris', type: 'ore_adamantite', count: 6 },
+  { zone: 'tanaris', type: 'herb_sungrass', count: 8 },
+  { zone: 'tanaris', type: 'herb_mageroyal', count: 5 },
+  { zone: 'tanaris', type: 'dig_relic', count: 8 },
+
+  { zone: 'icecrown', type: 'tree_magic', count: 6 },
+  { zone: 'icecrown', type: 'tree_frostbark', count: 7 },
+  { zone: 'icecrown', type: 'ore_adamantite', count: 7 },
+  { zone: 'icecrown', type: 'ore_runite', count: 6 },
+  { zone: 'icecrown', type: 'herb_icecap', count: 8 },
+  { zone: 'icecrown', type: 'herb_sungrass', count: 5 },
+];
+
+// ---------------------------------------------------------------------------
+// Monsters
+// ---------------------------------------------------------------------------
+
+export const MOB_TYPES = {
+  // Elwynn Vale
+  boar: {
+    id: 'boar',
+    name: 'Wild Boar',
+    level: 1,
+    zone: 'elwynn',
+    archetype: 'boar',
+    color: 0x8a5a3b,
+    accent: 0xe0c0a0,
+    scale: 0.9,
+    hide: 'lightHide',
+    desc: 'A bristly boar. Good eating — and good hides.',
+  },
+  forestWolf: {
+    id: 'forestWolf',
+    name: 'Forest Wolf',
+    level: 3,
+    zone: 'elwynn',
+    archetype: 'wolf',
+    color: 0x6f7380,
+    accent: 0xd8d8e0,
+    scale: 0.95,
+    hide: 'lightHide',
+    desc: 'A lean grey wolf that hunts in the Elwynn woods.',
+  },
+  koboldGeomancer: {
+    id: 'koboldGeomancer',
+    name: 'Kobold Geomancer',
+    level: 5,
+    zone: 'elwynn',
+    archetype: 'humanoid',
+    color: 0x9a6b4a,
+    accent: 0xffd166,
+    scale: 0.85,
+    cloth: 'linenCloth',
+    desc: 'A candle-wearing kobold who channels earth magic.',
+  },
+  hogger: {
+    id: 'hogger',
+    name: 'Hogger',
+    level: 10,
+    zone: 'elwynn',
+    archetype: 'humanoid',
+    color: 0xb08a5a,
+    accent: 0x7a1f1f,
+    scale: 1.55,
+    elite: true,
+    cloth: 'linenCloth',
+    desc: 'The terror of Elwynn Vale. A huge gnoll riverpaw with a nasty cleaver.',
+  },
+
+  // Durotar Wastes
+  durotarScorpion: {
+    id: 'durotarScorpion',
+    name: 'Durotar Scorpid',
+    level: 9,
+    zone: 'durotar',
+    archetype: 'scorpion',
+    color: 0x9a4b2f,
+    accent: 0xffb347,
+    scale: 1.0,
+    hide: 'mediumHide',
+    desc: 'A giant scorpion with a venomous stinger.',
+  },
+  kolkarCentaur: {
+    id: 'kolkarCentaur',
+    name: 'Kolkar Centaur',
+    level: 12,
+    zone: 'durotar',
+    archetype: 'humanoid',
+    color: 0xc08a5a,
+    accent: 0x8a2f2f,
+    scale: 1.05,
+    cloth: 'linenCloth',
+    desc: 'A centaur raider of the Kolkar clan.',
+  },
+  quilboarThornweaver: {
+    id: 'quilboarThornweaver',
+    name: 'Quilboar Thornweaver',
+    level: 15,
+    zone: 'durotar',
+    archetype: 'humanoid',
+    color: 0x8a6a4a,
+    accent: 0x6b8f3a,
+    scale: 1.0,
+    cloth: 'silkCloth',
+    desc: 'A bristly quilboar spellcaster from the Razormane tribe.',
+  },
+  jinZakk: {
+    id: 'jinZakk',
+    name: "Jin'Zakk the Hexer",
+    level: 20,
+    zone: 'durotar',
+    archetype: 'humanoid',
+    color: 0x6fa8b8,
+    accent: 0xb04cf0,
+    scale: 1.55,
+    elite: true,
+    cloth: 'silkCloth',
+    desc: 'A troll hexer who rules the Durotar badlands through fear and voodoo.',
+  },
+
+  // Ashenvale Glade
+  furbolgShaman: {
+    id: 'furbolgShaman',
+    name: 'Furbolg Shaman',
+    level: 20,
+    zone: 'ashenvale',
+    archetype: 'humanoid',
+    color: 0x6b5238,
+    accent: 0x4ade80,
+    scale: 1.2,
+    hide: 'thickHide',
+    desc: 'A hulking bear-man corrupted by dark whispers.',
+  },
+  satyrHellcaller: {
+    id: 'satyrHellcaller',
+    name: 'Satyr Hellcaller',
+    level: 24,
+    zone: 'ashenvale',
+    archetype: 'humanoid',
+    color: 0x7a3f5a,
+    accent: 0xff5d2e,
+    scale: 1.05,
+    cloth: 'silkCloth',
+    desc: 'A horned satyr who calls hellfire from the deep woods.',
+  },
+  ashenvaleSpider: {
+    id: 'ashenvaleSpider',
+    name: 'Ashenvale Spider',
+    level: 27,
+    zone: 'ashenvale',
+    archetype: 'spider',
+    color: 0x3f4a5a,
+    accent: 0xb04cf0,
+    scale: 1.15,
+    hide: 'thickHide',
+    desc: 'A bloated forest spider with dripping fangs.',
+  },
+  shadeOfXavius: {
+    id: 'shadeOfXavius',
+    name: 'Shade of Xavius',
+    level: 32,
+    zone: 'ashenvale',
+    archetype: 'humanoid',
+    color: 0x3a2a5a,
+    accent: 0x7df9ff,
+    scale: 1.65,
+    elite: true,
+    cloth: 'silkCloth',
+    desc: 'A lingering nightmare of the satyr lord, wrapped in living shadow.',
+  },
+
+  // Tanaris Dunes
+  sandfangOgre: {
+    id: 'sandfangOgre',
+    name: 'Sandfang Ogre',
+    level: 34,
+    zone: 'tanaris',
+    archetype: 'ogre',
+    color: 0xb08a5a,
+    accent: 0x8a2f2f,
+    scale: 1.25,
+    cloth: 'mageweaveCloth',
+    desc: 'A dim-witted ogre brute of the Sandfang clan.',
+  },
+  duneBasilisk: {
+    id: 'duneBasilisk',
+    name: 'Dune Basilisk',
+    level: 38,
+    zone: 'tanaris',
+    archetype: 'lizard',
+    color: 0x9a8a4a,
+    accent: 0xfbbf24,
+    scale: 1.1,
+    hide: 'heavyHide',
+    desc: 'A rock-skinned lizard with a petrifying gaze.',
+  },
+  silithidRavager: {
+    id: 'silithidRavager',
+    name: 'Silithid Ravager',
+    level: 42,
+    zone: 'tanaris',
+    archetype: 'scorpion',
+    color: 0x7a4a8a,
+    accent: 0x4ade80,
+    scale: 1.2,
+    hide: 'heavyHide',
+    desc: 'A chitinous insectoid horror from beneath the sands.',
+  },
+  oggrakTheSandbreaker: {
+    id: 'oggrakTheSandbreaker',
+    name: 'Oggrak the Sandbreaker',
+    level: 46,
+    zone: 'tanaris',
+    archetype: 'ogre',
+    color: 0xc99a52,
+    accent: 0xdc2626,
+    scale: 1.75,
+    elite: true,
+    cloth: 'mageweaveCloth',
+    desc: 'A towering ogre warlord who breaks caravans — and skulls — for sport.',
+  },
+
+  // Icecrown Peaks
+  iceGhoul: {
+    id: 'iceGhoul',
+    name: 'Ice Ghoul',
+    level: 48,
+    zone: 'icecrown',
+    archetype: 'undead',
+    color: 0x8aa4b8,
+    accent: 0x7df9ff,
+    scale: 1.0,
+    cloth: 'runeclothCloth',
+    desc: 'A ravenous undead frozen in the service of the Lich Lord.',
+  },
+  frostSkeleton: {
+    id: 'frostSkeleton',
+    name: 'Frost Skeleton',
+    level: 52,
+    zone: 'icecrown',
+    archetype: 'skeleton',
+    color: 0xd8e2ec,
+    accent: 0x7dd3fc,
+    scale: 1.0,
+    cloth: 'runeclothCloth',
+    desc: 'Animated bones wrapped in rime.',
+  },
+  frostSaber: {
+    id: 'frostSaber',
+    name: 'Frost Saber',
+    level: 56,
+    zone: 'icecrown',
+    archetype: 'wolf',
+    color: 0xd8e8f8,
+    accent: 0x93c5fd,
+    scale: 1.15,
+    hide: 'frostHide',
+    desc: 'A white saber cat whose breath mists with frost.',
+  },
+  echoOfKelthuzad: {
+    id: 'echoOfKelthuzad',
+    name: "Echo of Kel'Thuzad",
+    level: 60,
+    zone: 'icecrown',
+    archetype: 'skeleton',
+    color: 0x4a3f6a,
+    accent: 0x7df9ff,
+    scale: 1.7,
+    elite: true,
+    cloth: 'runeclothCloth',
+    desc: 'The chilling echo of the Lich Lord’s most faithful servant. Final boss of Azerothscape.',
+  },
+};
+
+/** Regular mobs spawned per zone (5 each) plus one elite boss. */
+export const ZONE_MOB_TYPES = {
+  elwynn: { regular: ['boar', 'forestWolf', 'koboldGeomancer'], boss: 'hogger', bossAngle: 2.3, bossDist: 52 },
+  durotar: { regular: ['durotarScorpion', 'kolkarCentaur', 'quilboarThornweaver'], boss: 'jinZakk', bossAngle: 2.5, bossDist: 54 },
+  ashenvale: { regular: ['furbolgShaman', 'satyrHellcaller', 'ashenvaleSpider'], boss: 'shadeOfXavius', bossAngle: 2.4, bossDist: 55 },
+  tanaris: { regular: ['sandfangOgre', 'duneBasilisk', 'silithidRavager'], boss: 'oggrakTheSandbreaker', bossAngle: 2.3, bossDist: 55 },
+  icecrown: { regular: ['iceGhoul', 'frostSkeleton', 'frostSaber'], boss: 'echoOfKelthuzad', bossAngle: 2.4, bossDist: 54 },
+};
+
+export const SPAWNS_PER_TYPE = 5;
+
+// ---------------------------------------------------------------------------
+// NPCs & stations
+// ---------------------------------------------------------------------------
+
+export const NPC_DEFS = {
+  crossroads: { quest: 'Chronicler Aelon', vendor: 'Merchant Vex', banker: 'Brom Ironvault', flight: 'Gryphon Keeper Talia' },
+  elwynn: { quest: 'Marshal Dughan', vendor: 'Barkeep Durn', banker: 'Mira Goldwell', flight: 'Flight Master Ryn' },
+  durotar: { quest: 'Orgnil Soulscar', vendor: 'Trader Zog', banker: 'Grimsa Ironjaw', flight: 'Wind Rider Kova' },
+  ashenvale: { quest: 'Sentinel Lyra', vendor: 'Sylva Moonbreeze', banker: 'Elandor Quill', flight: 'Hippogryph Tamer Ithil' },
+  tanaris: { quest: 'Wrench Gearspanner', vendor: 'Grizzl Sparkfuse', banker: 'Sable Coinfinger', flight: 'Goblin Pilot Fizz' },
+  icecrown: { quest: 'Crusader Alden', vendor: 'Quartermaster Voss', banker: 'Brother Coldcoin', flight: 'Gryphon Rider Sigrun' },
+};
+
+/** Local hub offsets (x east, z south) before multiplying by hubScale. */
+export const HUB_OFFSETS = {
+  quest: { x: 7, z: 0 },
+  vendor: { x: 3, z: -8 },
+  banker: { x: -7, z: -4 },
+  flight: { x: -8, z: 5 },
+  furnace: { x: 0, z: 11 },
+  anvil: { x: 4, z: 12 },
+  fire: { x: -4, z: 11 },
+};
+
+export const NPC_ROLE_META = {
+  quest: { icon: '❗', color: '#fbbf24', title: 'Quest Giver' },
+  vendor: { icon: '🛒', color: '#4ade80', title: 'Merchant' },
+  banker: { icon: '🏦', color: '#60a5fa', title: 'Banker' },
+  flight: { icon: '🦅', color: '#f87171', title: 'Flight Master' },
+};
+
+// ---------------------------------------------------------------------------
+// Quests
+// ---------------------------------------------------------------------------
+
+export const QUESTS = [
+  // Crossroads
+  {
+    id: 'q_pest',
+    name: 'Pest Control',
+    giver: 'npc_crossroads_quest',
+    zone: 'elwynn',
+    level: 1,
+    text: 'Wild boars have been trampling the trade road to Goldshire. Thin the herd — five should send a message.',
+    objectives: [{ type: 'kill', target: 'boar', count: 5, label: 'Wild Boars slain' }],
+    rewards: { xp: 160, gold: 6, items: [{ id: 'minorHealingPotion', qty: 2 }] },
+  },
+  {
+    id: 'q_copper',
+    name: 'The Copper Standard',
+    giver: 'npc_crossroads_quest',
+    zone: 'elwynn',
+    level: 1,
+    text: 'Every blacksmith in the Crossroads is short on copper. Bring me six chunks of copper ore from the veins of Elwynn Vale.',
+    objectives: [{ type: 'gather', item: 'copperOre', count: 6, label: 'Copper Ore gathered' }],
+    rewards: { xp: 160, gold: 8, items: [{ id: 'emptyVial', qty: 3 }] },
+  },
+  // Elwynn
+  {
+    id: 'q_wolves',
+    name: 'Wolves at the Door',
+    giver: 'npc_elwynn_quest',
+    zone: 'elwynn',
+    level: 2,
+    text: 'The forest wolves grow bold and have taken three sheep from Goldshire this week. Cull six of them.',
+    objectives: [{ type: 'kill', target: 'forestWolf', count: 6, label: 'Forest Wolves slain' }],
+    rewards: { xp: 320, gold: 10, items: [{ id: 'copperChest', qty: 1 }, { id: 'cookedMinnow', qty: 2 }] },
+  },
+  {
+    id: 'q_bars',
+    name: 'Bars for the Forge',
+    giver: 'npc_elwynn_quest',
+    zone: 'elwynn',
+    level: 3,
+    text: 'You look handy at the furnace. Smelt four copper bars and bring them to the militia armoury.',
+    objectives: [{ type: 'craft', item: 'copperBar', count: 4, label: 'Copper Bars smelted' }],
+    rewards: { xp: 340, gold: 12, items: [{ id: 'tinSword', qty: 1 }, { id: 'minorHealingPotion', qty: 2 }] },
+  },
+  {
+    id: 'q_hogger',
+    name: 'Hogger Must Die',
+    giver: 'npc_elwynn_quest',
+    zone: 'elwynn',
+    level: 8,
+    text: 'Hogger has terrorised the Vale for too long. Find his camp in the wilds of Elwynn and end him.',
+    objectives: [{ type: 'kill', target: 'hogger', count: 1, label: 'Hogger slain' }],
+    rewards: { xp: 900, gold: 30, items: [{ id: 'bronzeChest', qty: 1 }, { id: 'bronzeSword', qty: 1 }] },
+  },
+  // Durotar
+  {
+    id: 'q_scorpions',
+    name: 'Scorpion Sting',
+    giver: 'npc_durotar_quest',
+    zone: 'durotar',
+    level: 8,
+    text: 'The Durotar scorpid population is out of control. Slay eight of the beasts so the caravans can pass.',
+    objectives: [{ type: 'kill', target: 'durotarScorpion', count: 8, label: 'Durotar Scorpids slain' }],
+    rewards: { xp: 760, gold: 16, items: [{ id: 'cookedTrout', qty: 3 }] },
+  },
+  {
+    id: 'q_tin',
+    name: 'Tin for Razor Hill',
+    giver: 'npc_durotar_quest',
+    zone: 'durotar',
+    level: 9,
+    text: 'Razor Hill needs tin. Mine eight tin ore from the red rocks of Durotar.',
+    objectives: [{ type: 'gather', item: 'tinOre', count: 8, label: 'Tin Ore gathered' }],
+    rewards: { xp: 720, gold: 16, items: [{ id: 'tinHelm', qty: 1 }] },
+  },
+  {
+    id: 'q_centaur',
+    name: 'Crush the Kolkar',
+    giver: 'npc_durotar_quest',
+    zone: 'durotar',
+    level: 11,
+    text: 'Kolkar centaur raiders have been burning farms along the canyon road. Defeat eight of them.',
+    objectives: [{ type: 'kill', target: 'kolkarCentaur', count: 8, label: 'Kolkar Centaurs defeated' }],
+    rewards: { xp: 1050, gold: 22, items: [{ id: 'ironSword', qty: 1 }] },
+  },
+  {
+    id: 'q_hexer',
+    name: 'The Hexer’s End',
+    giver: 'npc_durotar_quest',
+    zone: 'durotar',
+    level: 15,
+    text: 'Jin’Zakk the Hexer has cursed the wells of Razor Hill. Hunt him down in the badlands and break his hex.',
+    objectives: [{ type: 'kill', target: 'jinZakk', count: 1, label: "Jin'Zakk the Hexer slain" }],
+    rewards: { xp: 1900, gold: 45, items: [{ id: 'ironChest', qty: 1 }, { id: 'ironSword', qty: 1 }] },
+  },
+  // Ashenvale
+  {
+    id: 'q_furbolg',
+    name: 'Furbolg Menace',
+    giver: 'npc_ashenvale_quest',
+    zone: 'ashenvale',
+    level: 18,
+    text: 'The furbolg of Ashenvale have fallen to corruption. Put eight of the shaman out of their misery.',
+    objectives: [{ type: 'kill', target: 'furbolgShaman', count: 8, label: 'Furbolg Shaman slain' }],
+    rewards: { xp: 2100, gold: 30, items: [{ id: 'thickHideChest', qty: 1 }, { id: 'healingPotion', qty: 2 }] },
+  },
+  {
+    id: 'q_herbs',
+    name: 'Moonpetal Bloom',
+    giver: 'npc_ashenvale_quest',
+    zone: 'ashenvale',
+    level: 20,
+    text: 'The healers of Astranaar need mageroyal for poultices. Gather eight blossoms from the glade.',
+    objectives: [{ type: 'gather', item: 'mageroyal', count: 8, label: 'Mageroyal gathered' }],
+    rewards: { xp: 2000, gold: 30, items: [{ id: 'greaterHealingPotion', qty: 2 }] },
+  },
+  {
+    id: 'q_shade',
+    name: 'The Shade of Xavius',
+    giver: 'npc_ashenvale_quest',
+    zone: 'ashenvale',
+    level: 26,
+    text: 'A piece of Xavius lingers in the dark heart of Ashenvale. Destroy the shade before it spreads.',
+    objectives: [{ type: 'kill', target: 'shadeOfXavius', count: 1, label: 'Shade of Xavius banished' }],
+    rewards: { xp: 4200, gold: 70, items: [{ id: 'mithrilChest', qty: 1 }, { id: 'mithrilSword', qty: 1 }] },
+  },
+  // Tanaris
+  {
+    id: 'q_ogres',
+    name: 'Ogre Bounty',
+    giver: 'npc_tanaris_quest',
+    zone: 'tanaris',
+    level: 30,
+    text: 'The Sandfang ogres keep raiding Gadgetzan’s water caravans. Send eight of them to the sand.',
+    objectives: [{ type: 'kill', target: 'sandfangOgre', count: 8, label: 'Sandfang Ogres slain' }],
+    rewards: { xp: 3600, gold: 50, items: [{ id: 'adamantiteHelm', qty: 1 }] },
+  },
+  {
+    id: 'q_digs',
+    name: 'Digging Up Trouble',
+    giver: 'npc_tanaris_quest',
+    zone: 'tanaris',
+    level: 32,
+    text: 'The dunes are full of buried history — and goblin treasure. Excavate eight dig sites and bring back anything shiny.',
+    objectives: [{ type: 'dig', count: 8, label: 'Dig sites excavated' }],
+    rewards: { xp: 3200, gold: 60, items: [{ id: 'greaterHealingPotion', qty: 3 }, { id: 'citrineRing', qty: 1 }] },
+  },
+  {
+    id: 'q_sandbreaker',
+    name: 'The Sandbreaker',
+    giver: 'npc_tanaris_quest',
+    zone: 'tanaris',
+    level: 38,
+    text: 'Oggrak the Sandbreaker has crushed his last caravan. Track him across the dunes and finish him.',
+    objectives: [{ type: 'kill', target: 'oggrakTheSandbreaker', count: 1, label: 'Oggrak the Sandbreaker slain' }],
+    rewards: { xp: 7200, gold: 100, items: [{ id: 'runiteSword', qty: 1 }, { id: 'adamantiteChest', qty: 1 }] },
+  },
+  // Icecrown
+  {
+    id: 'q_ghouls',
+    name: 'Restless Dead',
+    giver: 'npc_icecrown_quest',
+    zone: 'icecrown',
+    level: 46,
+    text: 'The ice ghouls grow restless beneath the Argent Post. Lay ten of them to rest.',
+    objectives: [{ type: 'kill', target: 'iceGhoul', count: 10, label: 'Ice Ghouls laid to rest' }],
+    rewards: { xp: 6000, gold: 70, items: [{ id: 'runiteChest', qty: 1 }, { id: 'runeclothBandage', qty: 4 }] },
+  },
+  {
+    id: 'q_adamantite',
+    name: 'Frozen Veins',
+    giver: 'npc_icecrown_quest',
+    zone: 'icecrown',
+    level: 48,
+    text: 'The crusade needs adamantite for the final assault. Mine eight ore from the frozen veins of Icecrown.',
+    objectives: [{ type: 'gather', item: 'adamantiteOre', count: 8, label: 'Adamantite Ore gathered' }],
+    rewards: { xp: 5600, gold: 70, items: [{ id: 'runiteHelm', qty: 1 }] },
+  },
+  {
+    id: 'q_lich',
+    name: 'Echo of the Lich Lord',
+    giver: 'npc_icecrown_quest',
+    zone: 'icecrown',
+    level: 55,
+    text: 'The echo of Kel’Thuzad gathers power atop the frozen wastes. End it, hero of Azeroth.',
+    objectives: [{ type: 'kill', target: 'echoOfKelthuzad', count: 1, label: "Echo of Kel'Thuzad destroyed" }],
+    rewards: {
+      xp: 14000,
+      gold: 180,
+      items: [
+        { id: 'runiteSword', qty: 1 },
+        { id: 'runiteChest', qty: 1 },
+        { id: 'diamondRing', qty: 1 },
+      ],
+    },
+  },
+];
+
+export const QUEST_BY_ID = Object.fromEntries(QUESTS.map((q) => [q.id, q]));
+
+/** Items sold by every vendor. */
+export const VENDOR_STOCK = [
+  { id: 'emptyVial', price: 2 },
+  { id: 'minorHealingPotion', price: 12 },
+  { id: 'minorManaPotion', price: 14 },
+  { id: 'cookedMinnow', price: 10 },
+  { id: 'copperSword', price: 30 },
+  { id: 'oakStaff', price: 30 },
+  { id: 'oakBow', price: 30 },
+];
+
+export const STARTING_GOLD = 10;

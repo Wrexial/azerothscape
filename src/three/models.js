@@ -110,6 +110,11 @@ function buildHumanoid(opts = {}) {
     bow = false,
     dagger = false,
     ragged = false,
+    blindfold = false,
+    wings = false,
+    wingColor = 0x1f7f7a,
+    glaive = false,
+    offhandGlaive = false,
   } = opts;
 
   const root = new THREE.Group();
@@ -167,6 +172,22 @@ function buildHumanoid(opts = {}) {
     sph(rig, 0.24, trimMat, 0.56 * bulky, 1.76, 0, 1.1, 0.8, 1.0);
   }
 
+  if (wings) {
+    const wingMat = M(wingColor, { side: THREE.DoubleSide, roughness: 0.85, ...em(wingColor, 0.25) });
+    const boneMat = M(trim, { roughness: 0.5, metalness: 0.3 });
+    for (const x of [-1, 1]) {
+      const wing = new THREE.Group();
+      wing.position.set(x * 0.24, 1.68, -0.3);
+      wing.rotation.set(-0.5, x * 0.25, x * -0.95);
+      const membrane = mesh(wing, coneG(0.44, 1.55, 5), wingMat, 0, 0.64, 0);
+      membrane.scale.set(1, 1, 0.14);
+      box(wing, 0.07, 1.45, 0.07, boneMat, 0, 0.66, 0.045);
+      const rib = box(wing, 0.05, 1.0, 0.05, boneMat, x * 0.26, 0.5, 0.03);
+      rib.rotation.z = x * -0.38;
+      rig.add(wing);
+    }
+  }
+
   // Arms
   const armMat = robe ? M(armor, { roughness: 0.9 }) : armorMat;
   const leftArm = new THREE.Group();
@@ -191,6 +212,11 @@ function buildHumanoid(opts = {}) {
   const eyeMat = glowEyes ? M(0x7df9ff, em(0x7df9ff, 1.6)) : darkMat;
   box(head, 0.07, 0.08, 0.04, eyeMat, -0.12, 0.04, 0.29);
   box(head, 0.07, 0.08, 0.04, eyeMat, 0.12, 0.04, 0.29);
+
+  if (blindfold) {
+    box(head, 0.58, 0.15, 0.09, M(0x1a1422), 0, 0.05, 0.285);
+    box(head, 0.5, 0.035, 0.06, M(trim, em(trim, 1.3)), 0, 0.05, 0.335);
+  }
 
   if (horns) {
     const hornMat = M(0xe8e0cc);
@@ -240,6 +266,23 @@ function buildHumanoid(opts = {}) {
   weapon.position.set(0, -0.74, 0.04);
   const bladeMat = M(0xd8e2ec, { roughness: 0.35, metalness: 0.55 });
   const woodMat = M(0x7a5230);
+  const buildGlaive = (arm, side) => {
+    const glaiveMat = M(0xa3e635, { emissive: 0x65a30d, emissiveIntensity: 0.55, roughness: 0.35, metalness: 0.4 });
+    const w = new THREE.Group();
+    arm.add(w);
+    w.position.set(0, -0.72, 0.06);
+    w.rotation.x = 0.2;
+    w.rotation.z = side * 0.42;
+    box(w, 0.08, 0.34, 0.08, darkMat, 0, 0.0, 0);
+    box(w, 0.11, 1.0, 0.06, glaiveMat, 0, 0.68, 0);
+    cone(w, 0.08, 0.26, glaiveMat, 0, 1.3, 0);
+    for (const s2 of [-1, 1]) {
+      const blade = cone(w, 0.09, 0.86, glaiveMat, s2 * 0.34, 0.66, 0);
+      blade.rotation.z = s2 * -0.68;
+    }
+    const cross = box(w, 0.42, 0.09, 0.1, M(0x2a2530, { metalness: 0.4, roughness: 0.4 }), 0, 0.16, 0);
+    cross.rotation.z = 0;
+  };
   if (sword) {
     weapon.rotation.x = -1.1;
     box(weapon, 0.1, 1.0, 0.05, bladeMat, 0, 0.55, 0);
@@ -268,6 +311,8 @@ function buildHumanoid(opts = {}) {
     box(weapon, 0.24, 0.06, 0.07, trimMat, 0, 0.05, 0);
     box(weapon, 0.06, 0.18, 0.06, darkMat, 0, -0.08, 0);
   }
+  if (glaive) buildGlaive(rightArm, 1);
+  if (offhandGlaive) buildGlaive(leftArm, -1);
   void rightHand;
 
   root.userData = { rig, leftArm, rightArm, leftLeg, rightLeg, head, weapon, scale };
@@ -335,7 +380,10 @@ export function createPlayerModel(raceId, classId) {
     cape: style.cape,
     shoulders: style.shoulders,
     scale: (race.scale || 1) * 1.0,
-    horns: !!race.horns,
+    horns: !!race.horns || !!style.horns,
+    blindfold: !!style.blindfold,
+    wings: !!style.wings,
+    wingColor: style.wingColor,
     ears: !!race.ears,
     tusks: !!race.tusks,
     glowEyes: !!race.glowingEyes,
@@ -344,6 +392,8 @@ export function createPlayerModel(raceId, classId) {
     staff: style.weapon === 'staff',
     bow: style.weapon === 'bow',
     dagger: style.weapon === 'dagger',
+    glaive: style.weapon === 'glaive',
+    offhandGlaive: style.weapon === 'glaive',
     staffOrb: style.weapon === 'staff',
   });
 
@@ -380,6 +430,9 @@ const CLASS_VISUAL = {
   druid: { armor: 0x3f6b3a, trim: 0xff7c0a, pants: 0x33482c, boots: 0x2a3322, robe: true, hood: true, weapon: 'staff' },
   warlock: { armor: 0x2e2238, trim: 0x9482c9, pants: 0x221a2a, boots: 0x171219, robe: true, hood: true, shoulder: true, shoulders: true, weapon: 'staff' },
   deathknight: { armor: 0x2f3540, trim: 0xc41e3a, pants: 0x22262e, boots: 0x15181d, helm: true, cape: true, shoulders: true, weapon: 'sword' },
+  demonhunter: { armor: 0x3a2f52, trim: 0xa3e635, pants: 0x262038, boots: 0x16121f, shoulders: true, blindfold: true, horns: true, weapon: 'glaive' },
+  monk: { armor: 0x3f6b52, trim: 0xd9b45a, pants: 0x8a5a36, boots: 0x3a2a20, shoulders: false, weapon: 'staff' },
+  evoker: { armor: 0x2a5a5a, trim: 0xf59e0b, pants: 0x1f3f44, boots: 0x142a2e, robe: true, hood: false, shoulders: true, wings: true, wingColor: 0x1f8a84, horns: true, weapon: 'staff' },
 };
 
 export function createPetModel(kind) {
@@ -431,6 +484,33 @@ export function createPetModel(kind) {
     box(g, 0.16, 0.5, 0.16, dark, -0.14, 0.24, 0);
     box(g, 0.16, 0.5, 0.16, dark, 0.14, 0.24, 0);
     box(g, 0.3, 0.34, 0.04, dark, 0, 1.05, 0.22).rotation.z = 0.2;
+  } else if (kind === 'ox') {
+    const fur = M(0x5a3f2a);
+    const dark = M(0x33241a);
+    const horn = M(0xe8e0cc);
+    const glow = M(0x7dd3fc, em(0x7dd3fc, 1.2));
+    box(g, 1.45, 0.78, 0.78, fur, 0, 0.92, 0);
+    box(g, 0.7, 0.62, 0.56, fur, 0, 1.2, 0.62);
+    box(g, 0.42, 0.32, 0.34, dark, 0, 1.06, 1.0);
+    for (const x of [-1, 1]) {
+      const h = cone(g, 0.1, 0.62, horn, x * 0.44, 1.5, 0.52);
+      h.rotation.z = x * -0.95;
+      h.rotation.x = -0.25;
+      box(g, 0.08, 0.08, 0.05, glow, x * 0.24, 1.28, 0.92);
+    }
+    box(g, 0.88, 0.14, 0.86, M(0xd9b45a), 0, 1.32, -0.05);
+    for (const [x, z] of [
+      [-0.5, 0.32],
+      [0.5, 0.32],
+      [-0.5, -0.34],
+      [0.5, -0.34],
+    ]) {
+      box(g, 0.22, 0.62, 0.22, dark, x, 0.31, z);
+      box(g, 0.26, 0.14, 0.3, horn, x, 0.07, z + 0.03);
+    }
+    const tail = box(g, 0.1, 0.1, 0.72, dark, 0, 1.1, -0.74);
+    tail.rotation.x = 0.5;
+    g.scale.setScalar(1.12);
   } else {
     // wolf / spirit wolf / dire beast
     const isSpirit = kind === 'spiritwolf';

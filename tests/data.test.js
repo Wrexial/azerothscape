@@ -41,10 +41,10 @@ test('20+ skills defined with icons and XP curve is monotonic', () => {
   assert.ok(mobXp(10, true) > mobXp(10, false) * 2);
 });
 
-test('10 classes, 8 races, 100+ abilities and every spec unlocks two valid abilities', () => {
-  assert.equal(Object.keys(CLASSES).length, 10);
+test('13 classes, 8 races, 170+ abilities and every spec unlocks two valid abilities', () => {
+  assert.equal(Object.keys(CLASSES).length, 13);
   assert.equal(Object.keys(RACES).length, 8);
-  assert.ok(ABILITY_LIST.length >= 120, `only ${ABILITY_LIST.length} abilities`);
+  assert.ok(ABILITY_LIST.length >= 170, `only ${ABILITY_LIST.length} abilities`);
   const ids = new Set();
   for (const a of ABILITY_LIST) {
     assert.ok(!ids.has(a.id), `duplicate ability id ${a.id}`);

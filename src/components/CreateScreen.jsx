@@ -62,8 +62,8 @@ export default function CreateScreen({ onStart, hasSave }) {
           </h1>
           <p className="create-tagline">A 3D RuneScape-style skilling &amp; raiding RPG set in a world of warcraft</p>
           <div className="create-stats-row">
-            <span>10 Classes</span>
-            <span>133 Abilities</span>
+            <span>13 Classes</span>
+            <span>175 Abilities</span>
             <span>21 Skills</span>
             <span>18 Quests</span>
             <span>5 Zones · 5 Bosses</span>

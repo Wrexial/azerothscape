@@ -83,6 +83,7 @@ export const SCHOOL_COLORS = {
   bleed: '#f87171',
   poison: '#a3e635',
   disease: '#a3e635',
+  fel: '#a3e635',
 };
 
 const GATHER_SKILLS = new Set(['mining', 'woodcutting', 'fishing', 'herbalism', 'skinning', 'archaeology']);
@@ -101,6 +102,7 @@ const PET_ICONS = {
   spiritwolf: '🐺',
   treant: '🌳',
   direbeast: '🦁',
+  ox: '🐂',
 };
 
 const PET_SCHOOLS = {
@@ -110,6 +112,7 @@ const PET_SCHOOLS = {
   spiritwolf: 'nature',
   treant: 'nature',
   direbeast: 'physical',
+  ox: 'physical',
 };
 
 // ---------------------------------------------------------------------------
@@ -478,7 +481,7 @@ export function createGame({ name = 'Adventurer', race = 'human', className = 'w
   state._rng = rng || makeRng(seed ?? Date.now() >>> 0);
 
   // Starter kit
-  const starterWeapon = { warrior: 'copperSword', paladin: 'copperSword', deathknight: 'copperSword', rogue: 'copperDagger', hunter: 'oakBow', mage: 'oakStaff', priest: 'oakStaff', warlock: 'oakStaff', shaman: 'oakStaff', druid: 'oakStaff' }[cls.id] || 'copperSword';
+  const starterWeapon = { warrior: 'copperSword', paladin: 'copperSword', deathknight: 'copperSword', rogue: 'copperDagger', demonhunter: 'copperDagger', hunter: 'oakBow', mage: 'oakStaff', priest: 'oakStaff', warlock: 'oakStaff', shaman: 'oakStaff', druid: 'oakStaff', monk: 'oakStaff', evoker: 'oakStaff' }[cls.id] || 'copperSword';
   addItem(state, starterWeapon, 1);
   const startSlot = state.inventory.findIndex((s) => s && s.id === starterWeapon);
   if (startSlot >= 0) equipItem(state, startSlot);

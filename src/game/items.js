@@ -547,6 +547,9 @@ const CLASS_GEAR_ARCHETYPE = {
   warlock: 'caster',
   shaman: 'caster',
   druid: 'caster',
+  demonhunter: 'melee',
+  monk: 'melee',
+  evoker: 'caster',
 };
 
 /** All items whose ids match a search, sorted by name. */

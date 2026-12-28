@@ -330,6 +330,7 @@ function schoolColor(school) {
     bleed: '#f87171',
     poison: '#a3e635',
     disease: '#a3e635',
+    fel: '#a3e635',
   };
   return colors[school] || '#e2e8f0';
 }

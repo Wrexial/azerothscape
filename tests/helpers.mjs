@@ -16,7 +16,8 @@ export function makeHero(className = 'warrior', level = 1, race = 'human') {
   }
   const st = engine.getStats(state);
   state.hp = st.maxHp;
-  state.resource = Math.round(st.maxResource * (engine.getResourceDef(state).pctStart ?? 1));
+  const resDef = engine.getResourceDef(state);
+  state.resource = resDef.pctStart != null ? Math.round(st.maxResource * resDef.pctStart) : resDef.start ?? 0;
   return state;
 }
 

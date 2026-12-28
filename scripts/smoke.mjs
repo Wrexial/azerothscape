@@ -207,8 +207,8 @@ async function main() {
     await waitFor(() => ev(`!!document.querySelector('.create-screen')`), 15000, 'create screen');
     await sleep(350);
     check(
-      'Create screen renders title + 8 races + 10 classes',
-      await ev(`document.querySelector('.create-title')?.textContent.includes('AZEROTH') && document.querySelectorAll('.race-card').length === 8 && document.querySelectorAll('.class-card').length === 10`),
+      'Create screen renders title + 8 races + 13 classes',
+      await ev(`document.querySelector('.create-title')?.textContent.includes('AZEROTH') && document.querySelectorAll('.race-card').length === 8 && document.querySelectorAll('.class-card').length === 13`),
     );
     await screenshot('01-create');
 

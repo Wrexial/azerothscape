@@ -590,6 +590,177 @@ test('save serialization roundtrips game state', () => {
   assert.equal(engine.getHotbar(loaded).length > 0, true);
 });
 
+
+test('new classes: Demon Hunter, Monk and Evoker kits, resources, pets and specs', () => {
+  // Every class/spec fits the 12-slot hotbar at level 60.
+  for (const cls of Object.values(CLASSES)) {
+    for (const specId of cls.specs) {
+      const s = makeHero(cls.id, 60);
+      assert.equal(engine.chooseSpec(s, specId), true, `${cls.id} ${specId} choose`);
+      const hb = engine.getHotbar(s);
+      assert.ok(hb.length <= 12, `${cls.id}/${specId} has ${hb.length} abilities (max 12)`);
+      assert.ok(hb.length >= 10, `${cls.id}/${specId} only ${hb.length} abilities`);
+    }
+  }
+
+  // --- Demon Hunter: Fury builder/spender, Immolation Aura, Metamorphosis, specs
+  const dh = makeHero('demonhunter', 30);
+  assert.equal(dh.resource, 0, 'fury starts empty');
+  assert.equal(engine.getResourceDef(dh).name, 'Fury');
+  assert.ok(dh.equipment.weapon, 'Demon Hunter starts with a weapon');
+  const dhSpawn = firstSpawnOfType('boar')[0];
+  const dhMob = dh.world.mobs[dhSpawn.id];
+  dhMob.maxHp = 50000;
+  dhMob.hp = 50000;
+  teleport(dh, dhSpawn.x + 2, dhSpawn.z);
+  dh.targetId = dhSpawn.id;
+  dh.autoTimer = 5;
+  assert.equal(engine.castAbility(dh, 'demonBite'), true);
+  assert.equal(dh.resource, 10, "Demon's Bite generates 10 Fury");
+  dh.gcd = 0;
+  assert.equal(engine.castAbility(dh, 'chaosStrike'), false, 'Chaos Strike needs 30 Fury');
+  dh.resource = 30;
+  const beforeDmg = dh.stats.damageDealt;
+  assert.equal(engine.castAbility(dh, 'chaosStrike'), true);
+  assert.equal(dh.resource, 0);
+  assert.ok(dh.stats.damageDealt > beforeDmg);
+  dh.gcd = 0;
+  dh.resource = 15;
+  assert.equal(engine.castAbility(dh, 'immolationAura'), true);
+  assert.ok(dhMob.dots.some((d) => d.school === 'fire'));
+  dh.gcd = 0;
+  dh.resource = 100;
+  dh.hp = 10;
+  assert.equal(engine.castAbility(dh, 'metamorphosis'), true);
+  assert.ok(dh.buffs.some((b) => b.id === 'metamorphosis' && b.mods.autoSpeedPct > 0));
+  assert.ok(dh.hp > 10);
+
+  const dh60 = makeHero('demonhunter', 60);
+  assert.equal(engine.chooseSpec(dh60, 'havoc'), true);
+  assert.ok(engine.getHotbar(dh60).some((a) => a.id === 'theHunt'));
+  assert.equal(engine.isAbilityUnlocked(dh60, 'essenceBreak'), true);
+  assert.ok(engine.getStats(dh60).dmgMult > 1.09, 'Havoc passive adds damage');
+  const huntSpawn = firstSpawnOfType('boar')[1];
+  const huntMob = dh60.world.mobs[huntSpawn.id];
+  huntMob.maxHp = 50000;
+  huntMob.hp = 50000;
+  teleport(dh60, huntSpawn.x + 20, huntSpawn.z);
+  dh60.targetId = huntSpawn.id;
+  dh60.autoTimer = 5;
+  dh60.resource = 100;
+  assert.equal(engine.castAbility(dh60, 'theHunt'), true);
+  assert.ok(huntMob.dots.length >= 1, 'The Hunt leaves a fel wound');
+  assert.ok(Math.hypot(dh60.position.x - huntMob.x, dh60.position.z - huntMob.z) < 4, 'The Hunt rushes the target');
+
+  // --- Monk: Energy + Chi, finishers, heals, specs & ox pet
+  const monk = makeHero('monk', 12);
+  assert.equal(monk.resource, 100);
+  assert.equal(engine.getResourceDef(monk).name, 'Energy');
+  assert.equal(CLASSES.monk.comboName, 'Chi');
+  const mSpawn = firstSpawnOfType('boar')[2];
+  const mMob = monk.world.mobs[mSpawn.id];
+  mMob.maxHp = 50000;
+  mMob.hp = 50000;
+  teleport(monk, mSpawn.x + 2, mSpawn.z);
+  monk.targetId = mSpawn.id;
+  monk.autoTimer = 5;
+  assert.equal(engine.castAbility(monk, 'tigerPalm'), true);
+  assert.equal(monk.combo, 1);
+  assert.equal(monk.resource, 70);
+  monk.gcd = 0;
+  monk.resource = 100;
+  assert.equal(engine.castAbility(monk, 'kegSmash'), true);
+  assert.equal(monk.combo, 3, 'Keg Smash grants 2 Chi');
+  const mDmg = monk.stats.damageDealt;
+  monk.gcd = 0;
+  assert.equal(engine.castAbility(monk, 'blackoutKick'), true);
+  assert.equal(monk.combo, 0, 'Blackout Kick spends Chi');
+  assert.ok(monk.stats.damageDealt > mDmg);
+  monk.gcd = 0;
+  monk.resource = 100;
+  monk.hp = 10;
+  assert.equal(engine.castAbility(monk, 'expelHarm'), true);
+  assert.ok(monk.hp > 10);
+
+  const ww = makeHero('monk', 60);
+  assert.equal(engine.chooseSpec(ww, 'windwalker'), true);
+  assert.ok(engine.getHotbar(ww).some((a) => a.id === 'fistsOfFury'));
+  ww.gcd = 0;
+  ww.resource = 100;
+  assert.equal(engine.castAbility(ww, 'stormEarthAndFire'), true);
+  assert.ok(ww.tempPet && ww.tempPet.duration === 18);
+  assert.ok(ww.buffs.some((b) => b.id === 'stormEarthAndFire'));
+
+  const brm = makeHero('monk', 60);
+  assert.equal(engine.chooseSpec(brm, 'brewmaster'), true);
+  brm.gcd = 0;
+  assert.equal(engine.castAbility(brm, 'celestialBrew'), true);
+  assert.ok(brm.buffs.some((b) => b.id === 'celestialBrew_shield' && b.shield > 0));
+  brm.gcd = 0;
+  assert.equal(engine.castAbility(brm, 'invokeNiuzao'), true);
+  assert.ok(brm.tempPet && brm.tempPet.kind === 'ox');
+
+  // --- Evoker: Essence resource, AoE breath, HoTs, specs
+  const ev = makeHero('evoker', 19);
+  assert.equal(engine.getResourceDef(ev).name, 'Essence');
+  assert.equal(ev.resource, 100);
+  const eSpawn = firstSpawnOfType('boar')[3];
+  const eSpawn2 = firstSpawnOfType('boar')[4];
+  const eMob = ev.world.mobs[eSpawn.id];
+  const eMob2 = ev.world.mobs[eSpawn2.id];
+  for (const m of [eMob, eMob2]) {
+    m.alive = true;
+    m.maxHp = 50000;
+    m.hp = 50000;
+    m.aggro = false;
+  }
+  eMob.x = eSpawn.x;
+  eMob.z = eSpawn.z;
+  eMob2.x = eSpawn.x + 3;
+  eMob2.z = eSpawn.z;
+  teleport(ev, eSpawn.x + 12, eSpawn.z);
+  ev.targetId = eSpawn.id;
+  ev.autoTimer = 5;
+  assert.equal(engine.castAbility(ev, 'fireBreath'), true);
+  assert.ok(eMob.hp < 50000 && eMob2.hp < 50000, 'Fire Breath cleaves around the target');
+  assert.ok(eMob.dots.length >= 1 && eMob2.dots.length >= 1);
+  assert.ok(ev.resource < 100, 'Essence was spent');
+  ev.hp = 20;
+  ev.gcd = 0;
+  assert.equal(engine.castAbility(ev, 'emeraldBlossom'), true);
+  assert.ok(ev.hp > 20);
+  assert.ok(ev.buffs.some((b) => b.id === 'emeraldBlossom_hot'));
+  // Move far away so mobs drop aggro, then let the HoT tick.
+  teleport(ev, eSpawn.x + 120, eSpawn.z + 120);
+  const hpAfterCast = ev.hp;
+  run(ev, 2.3);
+  assert.ok(ev.hp > hpAfterCast || ev.hp === engine.getStats(ev).maxHp, 'Emerald Blossom HoT heals');
+  // Essence regenerates out of combat.
+  ev.resource = 20;
+  run(ev, 2);
+  assert.ok(ev.resource > 20, 'Essence regenerates');
+
+  const dev = makeHero('evoker', 60);
+  assert.equal(engine.chooseSpec(dev, 'devastation'), true);
+  dev.gcd = 0;
+  assert.equal(engine.castAbility(dev, 'dragonrage'), true);
+  assert.ok(dev.buffs.some((b) => b.id === 'dragonrage' && b.mods.crit > 0.2));
+  assert.ok(engine.getHotbar(dev).some((a) => a.id === 'shatteringStar'));
+
+  const pres = makeHero('evoker', 60);
+  assert.equal(engine.chooseSpec(pres, 'preservation'), true);
+  pres.hp = 10;
+  pres.resource = 20;
+  pres.gcd = 0;
+  assert.equal(engine.castAbility(pres, 'rewind'), true);
+  assert.ok(pres.hp > 10);
+  assert.ok(pres.resource > 20, 'Rewind restores Essence');
+  pres.gcd = 0;
+  pres.hp = 10;
+  assert.equal(engine.castAbility(pres, 'dreamBreath'), true);
+  assert.ok(pres.buffs.some((b) => b.id === 'dreamBreath_hot'));
+});
+
 test('every unlockable ability is at least reachable and has sane numbers', () => {
   for (const cls of Object.values(CLASSES)) {
     const s = makeHero(cls.id, 60);

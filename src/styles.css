@@ -1468,6 +1468,57 @@ textarea {
   gap: 6px;
   pointer-events: none;
   max-width: calc(100vw - 20px);
+  z-index: 9;
+}
+.action-bar-wrap.is-custom {
+  bottom: auto;
+  transform: none;
+}
+.action-bar-wrap.is-dragging {
+  z-index: 22;
+}
+.bar-grip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(16, 13, 28, 0.78);
+  border: 1px solid rgba(255, 214, 107, 0.28);
+  color: #d8d0ea;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  opacity: 0.62;
+  transition: opacity 0.12s, border-color 0.12s, background 0.12s;
+  line-height: 1.3;
+}
+.bar-grip span {
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.bar-grip em {
+  font-style: normal;
+}
+.bar-grip:hover {
+  opacity: 1;
+  border-color: var(--gold);
+  background: rgba(28, 22, 44, 0.92);
+}
+.bar-grip:active {
+  cursor: grabbing;
+}
+.action-bar-wrap.is-dragging .bar-grip {
+  opacity: 1;
+  border-color: var(--gold);
+  background: rgba(255, 214, 107, 0.18);
+  color: #fff7e6;
 }
 .action-progress {
   width: 330px;
@@ -3439,6 +3490,157 @@ textarea {
   margin-top: 10px;
 }
 
+/* ------------------------------ Keybinds --------------------------------- */
+
+.keybinds-topline {
+  margin-bottom: 10px;
+}
+.keybind-notice {
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #bbf7d0;
+}
+.keybind-notice.warn {
+  background: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fde68a;
+}
+.keybinds-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 14px 18px;
+  align-items: start;
+}
+.keybind-group {
+  min-width: 0;
+  break-inside: avoid;
+}
+.keybind-group .side-title {
+  margin-bottom: 6px;
+}
+.keybind-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.keybind-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 6px 8px;
+  transition: border-color 0.12s, background 0.12s;
+}
+.keybind-row.is-capturing {
+  border-color: var(--gold);
+  background: rgba(255, 214, 107, 0.08);
+  box-shadow: 0 0 14px rgba(255, 214, 107, 0.18);
+}
+.keybind-icon {
+  width: 26px;
+  flex: 0 0 26px;
+  text-align: center;
+  font-size: 18px;
+}
+.keybind-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.keybind-info b {
+  font-size: 12px;
+  color: #fff2d6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.keybind-info small {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.keybind-key {
+  min-width: 88px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 214, 107, 0.35);
+  background: rgba(255, 214, 107, 0.1);
+  color: #ffe4a3;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: all 0.1s;
+  pointer-events: auto;
+  flex: 0 0 auto;
+}
+.keybind-key:hover {
+  border-color: var(--gold);
+  background: rgba(255, 214, 107, 0.2);
+}
+.keybind-key.is-listening {
+  border-color: #86efac;
+  background: rgba(74, 222, 128, 0.16);
+  color: #bbf7d0;
+  animation: capturePulse 1s ease-in-out infinite;
+}
+.keybind-key.is-unbound {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #9a94b5;
+}
+@keyframes capturePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(134, 239, 172, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(134, 239, 172, 0.08);
+  }
+}
+.keybinds-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.keybinds-tip {
+  flex: 1 1 220px;
+}
+.help-controls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.help-controls-actions .small-note {
+  flex: 1 1 180px;
+}
+.controls-table td.keys-cell {
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  white-space: normal !important;
+}
+
 /* ==========================================================================
    Responsive
    ========================================================================== */
@@ -3521,6 +3723,14 @@ textarea {
   }
   .spec-grid {
     grid-template-columns: 1fr;
+  }
+  .keybinds-grid {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+  .keybind-info small {
+    white-space: normal;
   }
 }
 
@@ -3627,5 +3837,17 @@ textarea {
   }
   .preview-abilities {
     grid-template-columns: 1fr;
+  }
+  .bar-grip em {
+    display: none;
+  }
+  .bar-grip {
+    padding: 2px 8px;
+    opacity: 0.78;
+  }
+  .keybind-key {
+    min-width: 74px;
+    padding: 5px 8px;
+    font-size: 11px;
   }
 }

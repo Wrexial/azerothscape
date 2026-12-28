@@ -40,6 +40,12 @@ Built with **React 18 + Three.js + Vite**, fully client-side, saved automaticall
 | --- | --- |
 | ![Inventory](docs/inventory.jpg) | ![NPC dialog](docs/npc.jpg) |
 
+| Keybinds & controls |
+| --- |
+| ![Keybinds panel](docs/keybinds.jpg) |
+
+*A 28-action keybind editor (conflicts swap, Backspace unbinds, reset to defaults) and a spell bar you can drag anywhere on screen.*
+
 ---
 
 ## Features
@@ -118,8 +124,10 @@ All skills have independent XP curves up to level 99 with individual level-up to
 - **Death is forgiving**: you release to the nearest graveyard with 65% health, no item loss, and mobs drop aggro.
 
 ### Interface & quality of life
-- Full HUD: player frame (HP, resource, XP, Combo/Holy Power pips, buffs), target frame (HP, DoTs, debuffs, enrage), quest tracker, action bar with 12 ability slots + cooldown/GCD overlays + cost labels, five utility buttons, scrolling combat log, toast notifications, and a circular canvas minimap.
-- Panels: **Inventory**, **Skills** (with "how to train" lists), **Professions** (9 tabs, ingredient counts, craft ×1/×5, disenchant list), **Talents & Specializations**, **Character sheet** (full stats, equipment, records), **Quest Log**, **World Map & flight paths**, **Bank**, **Vendor**, **NPC quest dialog**.
+- Full HUD: player frame (HP, resource, XP, Combo/Holy Power/Chi pips, buffs), target frame (HP, DoTs, debuffs, enrage), quest tracker, action bar with 12 ability slots + cooldown/GCD overlays + cost labels, five utility buttons, scrolling combat log, toast notifications, and a circular canvas minimap.
+- **Custom keybinds (28 actions)**: remap every ability slot, utility button (mount, hearthstone, food, potion, target), camera rotation key and panel shortcut from the **Keybinds & Controls** panel (`B`). Click a key button and press a key; conflicts swap keys automatically, Backspace unbinds, and one click resets everything to defaults. Labels on the action bar, utility buttons, side menu and Help panel update instantly, and bindings persist in your save. `W A S D` movement and `Esc` are reserved.
+- **Movable spell bar**: drag the small ⠿ handle above the action bar to place the spell bar anywhere on screen; it is clamped to stay inside the viewport, works with mouse and touch, saves its position with your character, and double-clicking the handle snaps it back to bottom-center.
+- Panels: **Inventory**, **Skills** (with "how to train" lists), **Professions** (9 tabs, ingredient counts, craft ×1/×5, disenchant list), **Talents & Specializations**, **Character sheet** (full stats, equipment, records), **Quest Log**, **World Map & flight paths**, **Keybinds & Controls**, **Bank**, **Vendor**, **NPC quest dialog**.
 - **Synthesized sound effects** via WebAudio (hits, casts, gathering, heals, level-ups, quests, deaths) with a toggle — zero audio files.
 - **Autosave** to `localStorage` every 4 seconds, on tab hide and on unload. Reloading restores level, gear, position, quests, bank, cooldowns-independent state, world mob/node respawns, settings and logs.
 - Responsive layout for desktop and mobile/touch, with pinch-zoom and one-finger orbit camera.
@@ -134,14 +142,18 @@ All skills have independent XP curves up to level 99 with individual level-up to
 | **Left click monster / resource / NPC / station** | Target, gather, talk, or open crafting |
 | **Right-drag or drag** | Orbit camera |
 | **Mouse wheel / pinch** | Zoom camera |
-| **Q / E** | Rotate camera |
-| **W A S D** | Camera-relative movement |
-| **1 2 3 4 5 6 7 8 9 0 - =** | Use hotbar abilities 1–12 |
-| **Tab** | Target nearest enemy |
-| **Z / X** | Mount / Hearthstone |
-| **F / G** | Eat food / drink potion |
-| **I K P N C L M H** | Bag, Skills, Professions, Talents, Hero, Quests, Map, Help |
-| **Esc** | Close panel |
+| **Q / E** (default) | Rotate camera (hold; remappable) |
+| **W A S D** | Camera-relative movement (reserved) |
+| **1 2 3 4 5 6 7 8 9 0 - =** (default) | Use hotbar abilities 1–12 (remappable) |
+| **Tab** (default) | Target nearest enemy (remappable) |
+| **Z / X** (default) | Mount / Hearthstone (remappable) |
+| **F / G** (default) | Eat food / drink potion (remappable) |
+| **I K P N C L M H** + **B** (default) | Bag, Skills, Professions, Talents, Hero, Quests, Map, Help, Keybinds (remappable) |
+| **Drag the ⠿ handle** above the spell bar | Move the spell bar anywhere on screen (saved automatically) |
+| **Double-click the ⠿ handle** | Snap the spell bar back to bottom-center |
+| **Esc** | Close panel (reserved) |
+
+All non-reserved keys can be rebound from **Keybinds & Controls** (`B`): click a key button, press the new key, and if another action already uses it the two swap keys automatically. Backspace unbinds a key, **Reset Keys to Defaults** restores everything, and bindings plus the spell bar position are saved with your character.
 
 ---
 
@@ -150,13 +162,13 @@ All skills have independent XP curves up to level 99 with individual level-up to
 ```bash
 npm install
 npm run dev       # http://localhost:5173
-npm test          # node --test tests/*.test.js  (23 tests)
+npm test          # node --test tests/*.test.js  (29 tests)
 npm run build     # production build to dist/
 npm run preview   # preview the build
 npm run smoke     # build + headless Chrome/Edge end-to-end playthrough (screenshots to smoke-out/)
 ```
 
-`npm run smoke` needs Chrome or Edge installed (set `CHROME_PATH` if it is somewhere unusual). It starts a local preview, drives the real 3D game through CDP and checks 24 behaviours including 3D click raycasting, forgiving near-click picking, clickable nameplates, hover cursor feedback, gathering, quests, UI panels, flight paths, boss combat, persistence and zero console errors.
+`npm run smoke` needs Chrome or Edge installed (set `CHROME_PATH` if it is somewhere unusual). It starts a local preview, drives the real 3D game through CDP and checks 33 behaviours including 3D click raycasting, forgiving near-click picking, clickable nameplates, hover cursor feedback, WASD/camera rotation, keybind capture + routing + reset, spell-bar dragging + reset, gathering, quests, UI panels, flight paths, boss combat, persistence and zero console errors.
 
 ### Deploying
 
@@ -178,6 +190,7 @@ azerothscape/
 ├── tests/
 │   ├── data.test.js            data integrity (abilities, items, recipes, world, quests)
 │   ├── engine.test.js          pure engine logic (combat, skills, crafting, quests, save…)
+│   ├── keybinds.test.js        keybind defaults, swaps, reserved keys, migration, bar position
 │   └── helpers.mjs             deterministic test harness
 └── src/
     ├── main.jsx                React entry
@@ -187,6 +200,7 @@ azerothscape/
     ├── game/                   pure JS game logic (no React, no Three.js, no DOM)
     │   ├── skills.js           21 skills, XP curves, char level curve, mob XP
     │   ├── classes.js          8 races, 13 classes, 7 resources, 175 abilities, 13 classes × 2 specs, talents
+    │   ├── keybinds.js         default keybinds, 28 bindable actions, conflict swapping, key normalization, bar position
     │   ├── items.js            181 items incl. 110 generated gear items, tiers, stats, loot rolls
     │   ├── recipes.js          139 crafting recipes generated from tier tables
     │   ├── worldData.js        zones, node types, mob types, NPCs, quests, vendor stock
@@ -215,10 +229,11 @@ azerothscape/
 
 ## Testing
 
-- **23 node:test tests** (unit + data integrity) run in ~0.2s:
+- **29 node:test tests** (unit + data integrity) run in ~0.2s:
   - data tests validate every ability, spec, item, recipe, quest, giver, mob spawn, node placement, lake, zone and reward reference.
+  - keybind tests cover all 28 default bindings, key normalization/labels, conflict swapping, reserved-key rejection, unbinding, save migration/repair, action routing, and spell-bar position validation.
   - engine tests cover all 13 class starter kits (including dedicated Demon Hunter, Monk, Evoker resources, Chi finishers, ox pet, specs and hotbar-size tests), levelling/spec/talents, auto-attack combat + loot + respawns, ability costs/GCD/cooldowns/range/DoTs, shield/HoT/buff interactions, rogue combo points, AoE, gathering/depletion/respawn/quest completion, fishing + cooking + alchemy + consumables, smithing + gear + disenchanting + scrolls, overflow/bank/vendoring, travel/hearthstone/mount restrictions, death/release, pets/expiry, boss enrage, save round-trips and ability reachability at level 60.
-- **Browser smoke test** (`npm run smoke`) verifies the real build in headless Chrome/Edge with WebGL and 24 end-to-end checks; see `scripts/smoke.mjs`.
+- **Browser smoke test** (`npm run smoke`) verifies the real build in headless Chrome/Edge with WebGL and 33 end-to-end checks; see `scripts/smoke.mjs`.
 
 ---
 

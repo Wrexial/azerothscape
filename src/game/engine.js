@@ -12,6 +12,7 @@ import {
   getSpec,
 } from './classes.js';
 import { EQUIP_SLOTS, ITEMS, MINING_GEMS, gearStats, itemSellValue, rollGear } from './items.js';
+import { defaultKeybinds, normalizeBarPosition, normalizeKeybinds } from './keybinds.js';
 import { RECIPE_BY_ID } from './recipes.js';
 import {
   MAX_CHAR_LEVEL,
@@ -475,7 +476,7 @@ export function createGame({ name = 'Adventurer', race = 'human', className = 'w
       skinned: 0,
       dug: 0,
     },
-    settings: { sound: true, showNames: true, quality: 'high' },
+    settings: { sound: true, showNames: true, quality: 'high', keybinds: defaultKeybinds(), barPosition: null },
   };
 
   state._rng = rng || makeRng(seed ?? Date.now() >>> 0);
@@ -2667,7 +2668,15 @@ export function deserializeGame(input) {
     dug: 0,
     ...(data.stats || {}),
   };
-  state.settings = { sound: true, showNames: true, quality: 'high', ...(data.settings || {}) };
+  const savedSettings = data.settings || {};
+  state.settings = {
+    sound: true,
+    showNames: true,
+    quality: 'high',
+    ...savedSettings,
+    keybinds: normalizeKeybinds(savedSettings.keybinds),
+    barPosition: normalizeBarPosition(savedSettings.barPosition),
+  };
   state.quests = { active: {}, completed: [], ...(data.quests || {}) };
   state.skills = { ...Object.fromEntries(SKILL_IDS.map((id) => [id, 0])), ...(data.skills || {}) };
   state.equipment = { ...Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])), ...(data.equipment || {}) };

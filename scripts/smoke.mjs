@@ -224,6 +224,25 @@ async function main() {
     check('WebGL scene is alive and drawing', await ev(`(() => { const gl = (window.__AZ__.renderer.renderer.getContext()); return !!gl && !gl.isContextLost() && window.__AZ__.renderer.renderer.info.render.calls > 50; })()`));
     check('World mobs + NPCs have nameplates', await ev(`document.querySelectorAll('.plate-mob').length >= 70 && document.querySelectorAll('.plate-npc').length >= 20`));
 
+    // Keyboard movement + camera rotation (camera keys are remappable now).
+    const posBeforeMove = await stateEval(`return { x: s.position.x, z: s.position.z };`);
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
+    await sleep(650);
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
+    await sleep(200);
+    const posAfterMove = await stateEval(`return { x: s.position.x, z: s.position.z };`);
+    check(
+      'WASD movement works',
+      Math.hypot(posAfterMove.x - posBeforeMove.x, posAfterMove.z - posBeforeMove.z) > 1.5,
+    );
+    const yawBefore = await ev(`window.__AZ__.renderer.yaw`);
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'e', code: 'KeyE', windowsVirtualKeyCode: 69 });
+    await sleep(380);
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'e', code: 'KeyE', windowsVirtualKeyCode: 69 });
+    await sleep(120);
+    const yawAfter = await ev(`window.__AZ__.renderer.yaw`);
+    check('Camera rotation keys work', Math.abs(yawAfter - yawBefore) > 0.15);
+
     // ======================= 2. Explore Elwynn Vale ========================
     const copperNode = await stateEval(`const nodes = [...az.renderer.nodeObjs.values()]; const n = nodes.find((e) => e.node.type === 'ore_copper' && e.node.zoneId === 'elwynn'); return { id: n.node.id, x: n.node.x, z: n.node.z };`);
     await tp(copperNode.x, copperNode.z + 6.5);
@@ -358,6 +377,74 @@ async function main() {
     await screenshot('09-inventory');
     await ev(`document.querySelector('.modal-close').click(); true`);
     await sleep(200);
+
+    // ======================= 7b. Keybinds panel ============================
+    await press('b', 'KeyB');
+    await waitFor(() => ev(`!!document.querySelector('.keybinds-modal')`), 5000, 'keybinds panel');
+    await sleep(250);
+    check('Keybinds panel lists all 28 bindable actions', await ev(`document.querySelectorAll('.keybind-row').length === 28`));
+    await screenshot('13-keybinds');
+    // Rebind ability slot 1 from '1' to 'r' via key capture.
+    await ev(`document.querySelector('.keybind-row .keybind-key').click(); true`);
+    await waitFor(() => ev(`document.querySelector('.keybind-row .keybind-key')?.textContent.includes('Press a key')`), 2000, 'keybind capture mode');
+    await press('r', 'KeyR');
+    await waitFor(() => stateEval(`return s.settings.keybinds.ability0 === 'r';`), 3000, 'ability0 rebound');
+    check(
+      'Capturing a key remaps the ability slot and updates the UI',
+      (await stateEval(`return s.settings.keybinds.ability0 === 'r';`)) && (await ev(`document.querySelector('.keybind-row .keybind-key')?.textContent.trim() === 'R'`)),
+    );
+    // Close the panel and confirm the new key actually routes to the ability (no target -> log message).
+    await ev(`document.querySelector('.modal-close').click(); true`);
+    await sleep(200);
+    const logLenBefore = await stateEval(`return s.log.length;`);
+    await press('r', 'KeyR');
+    await sleep(250);
+    check(
+      'The newly bound key triggers the ability slot in game',
+      await stateEval(`return s.log.length > ${logLenBefore} && s.log[s.log.length - 1].text.toLowerCase().includes('no target');`),
+    );
+    // Reopen, reset keys to defaults, verify ability0 is '1' again.
+    await press('b', 'KeyB');
+    await waitFor(() => ev(`!!document.querySelector('.keybinds-modal')`), 5000, 'keybinds reopen');
+    await ev(`(() => { const btn = [...document.querySelectorAll('.keybinds-actions .gold-btn')].find((b) => b.textContent.includes('Reset Keys')); if (btn) btn.click(); return !!btn; })()`);
+    await waitFor(() => stateEval(`return s.settings.keybinds.ability0 === '1';`), 3000, 'keybinds reset');
+    check(
+      'Reset Keys restores default bindings',
+      (await stateEval(`return s.settings.keybinds.ability0 === '1' && s.settings.keybinds.ability11 === '=';`)) && (await ev(`document.querySelector('.keybind-row .keybind-key')?.textContent.trim() === '1'`)),
+    );
+    await ev(`document.querySelector('.modal-close').click(); true`);
+    await sleep(200);
+
+    // ======================= 7c. Draggable spell bar =======================
+    const gripRect = await ev(`(() => { const g = document.querySelector('.bar-grip'); if (!g) return null; const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    check('Spell bar has a drag handle', !!gripRect);
+    if (gripRect) {
+      const gx = gripRect.x;
+      const gy = gripRect.y;
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: gx, y: gy });
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: gx, y: gy, button: 'left', buttons: 1, clickCount: 1 });
+      await sleep(60);
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: gx + 90, y: gy - 70, button: 'left', buttons: 1 });
+      await sleep(60);
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: gx + 160, y: gy - 120, button: 'left', buttons: 1 });
+      await sleep(90);
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: gx + 160, y: gy - 120, button: 'left', buttons: 0, clickCount: 1 });
+      await sleep(350);
+    }
+    const movedPos = await stateEval(`return s.settings.barPosition;`);
+    const movedStyle = await ev(`(() => { const w = document.querySelector('.action-bar-wrap'); const r = w.getBoundingClientRect(); return { left: w.style.left, top: w.style.top, cls: w.className, rect: { x: r.left, y: r.top } }; })()`);
+    check(
+      'Dragging the handle moves the spell bar and persists its position',
+      !!movedPos && Number.isFinite(movedPos.xPct) && movedPos.yPct < 0.92 && movedStyle.cls.includes('is-custom') && movedStyle.left !== '' && movedStyle.top !== '',
+      JSON.stringify({ movedPos, movedStyle }),
+    );
+    // Double-click the handle to snap the bar back to bottom-center.
+    await ev(`document.querySelector('.bar-grip').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); true`);
+    await sleep(300);
+    check(
+      'Double-clicking the handle resets the spell bar position',
+      (await stateEval(`return s.settings.barPosition === null;`)) && (await ev(`!document.querySelector('.action-bar-wrap').classList.contains('is-custom')`)),
+    );
 
     // ======================= 8. Flight paths via World Map =================
     await stateEval(`s.gold = 120; return s.gold;`);

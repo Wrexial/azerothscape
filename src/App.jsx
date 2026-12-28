@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as engine from './game/engine.js';
+import { assignKeybind, getKeybinds, keyActionMap, normalizeKey, resetKeybinds as resetKeybindsToDefault, unbindKeybind } from './game/keybinds.js';
 import { NPC_BY_ID, STATION_BY_ID } from './game/world.js';
 import { WorldRenderer } from './three/scene.js';
 import CreateScreen from './components/CreateScreen.jsx';
@@ -7,8 +8,17 @@ import Hud from './components/Hud.jsx';
 import GameModal from './components/Panels.jsx';
 import { initAudio, playSound } from './audio.js';
 
-const ABILITY_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];
-const PANEL_KEYS = { i: 'inventory', k: 'skills', p: 'professions', n: 'talents', c: 'character', l: 'quests', m: 'map', h: 'help', '?': 'help' };
+const PANEL_ACTIONS = {
+  panelInventory: 'inventory',
+  panelSkills: 'skills',
+  panelProfessions: 'professions',
+  panelTalents: 'talents',
+  panelCharacter: 'character',
+  panelQuests: 'quests',
+  panelMap: 'map',
+  panelHelp: 'help',
+  panelKeybinds: 'keybinds',
+};
 
 export default function App() {
   const stateRef = useRef(null);
@@ -98,6 +108,40 @@ export default function App() {
         const s = stateRef.current;
         if (!s) return;
         s.settings.sound = !(s.settings.sound !== false);
+        bump();
+      },
+      setBarPosition: (pos) => {
+        const s = stateRef.current;
+        if (!s || !pos) return;
+        s.settings.barPosition = { xPct: pos.xPct, yPct: pos.yPct };
+        bump();
+      },
+      resetBarPosition: () => {
+        const s = stateRef.current;
+        if (!s) return;
+        s.settings.barPosition = null;
+        bump();
+      },
+      assignKeybind: (actionId, token) => {
+        const s = stateRef.current;
+        if (!s) return { ok: false };
+        const result = assignKeybind(s.settings.keybinds || {}, actionId, token);
+        if (result.ok) {
+          s.settings.keybinds = result.keybinds;
+          bump();
+        }
+        return result;
+      },
+      unbindKeybind: (actionId) => {
+        const s = stateRef.current;
+        if (!s) return;
+        s.settings.keybinds = unbindKeybind(s.settings.keybinds || {}, actionId);
+        bump();
+      },
+      resetKeybinds: () => {
+        const s = stateRef.current;
+        if (!s) return;
+        s.settings.keybinds = resetKeybindsToDefault();
         bump();
       },
       newCharacter: () => {
@@ -191,8 +235,8 @@ export default function App() {
       if (!s || screenRef.current !== 'game') return;
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
-      const key = e.key.toLowerCase();
-      if (key === 'escape') {
+      const token = normalizeKey(e.key);
+      if (token === 'escape') {
         if (modalRef.current) {
           setModal(null);
           e.preventDefault();
@@ -200,52 +244,72 @@ export default function App() {
         return;
       }
       if (modalRef.current) return;
-      if (key === 'w' || key === 'a' || key === 's' || key === 'd') {
-        keysRef.current.add(key);
+      if (token === null) return;
+
+      // Reserved movement keys are always tracked as held keys.
+      if (token === 'w' || token === 'a' || token === 's' || token === 'd') {
+        keysRef.current.add(token);
+        return;
+      }
+      const kb = getKeybinds(s);
+
+      // Hold-to-rotate camera keys (default Q / E, remappable).
+      if (token === kb.cameraLeft || token === kb.cameraRight) {
+        keysRef.current.add(token);
+        e.preventDefault();
         return;
       }
       if (e.repeat) return;
-      if (key === 'tab') {
-        e.preventDefault();
-        engine.selectNearestMob(s);
-        bump();
-        return;
-      }
-      if (key === 'z') {
-        engine.toggleMount(s);
-        bump();
-        return;
-      }
-      if (key === 'x') {
-        engine.hearthstone(s);
-        bump();
-        return;
-      }
-      if (key === 'f') {
-        engine.quickUseFood(s);
-        bump();
-        return;
-      }
-      if (key === 'g') {
-        engine.quickUsePotion(s);
-        bump();
-        return;
-      }
-      const idx = ABILITY_KEYS.indexOf(e.key);
-      if (idx >= 0) {
+
+      const action = keyActionMap(kb)[token];
+      if (!action) return;
+
+      if (action.startsWith('ability')) {
+        const idx = Number(action.slice('ability'.length));
         const ab = engine.getHotbar(s)[idx];
         if (ab) engine.castAbility(s, ab.id);
+        e.preventDefault();
         bump();
         return;
       }
-      const panel = PANEL_KEYS[key];
+      switch (action) {
+        case 'mount':
+          engine.toggleMount(s);
+          bump();
+          e.preventDefault();
+          return;
+        case 'hearthstone':
+          engine.hearthstone(s);
+          bump();
+          e.preventDefault();
+          return;
+        case 'food':
+          engine.quickUseFood(s);
+          bump();
+          e.preventDefault();
+          return;
+        case 'potion':
+          engine.quickUsePotion(s);
+          bump();
+          e.preventDefault();
+          return;
+        case 'target':
+          engine.selectNearestMob(s);
+          bump();
+          e.preventDefault();
+          return;
+        default:
+          break;
+      }
+      const panel = PANEL_ACTIONS[action];
       if (panel) {
         e.preventDefault();
         openModal(panel);
       }
     };
     const onKeyUp = (e) => {
-      keysRef.current.delete(e.key.toLowerCase());
+      const token = normalizeKey(e.key);
+      if (token) keysRef.current.delete(token);
     };
     const onBlur = () => {
       keysRef.current.clear();
@@ -295,9 +359,19 @@ export default function App() {
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
 
+      const keys = keysRef.current;
+      // Hold-to-rotate camera keys follow the current keybinds.
+      if (!modalRef.current) {
+        const kb = getKeybinds(s);
+        renderer.rotateInput.left = Boolean(kb.cameraLeft) && keys.has(kb.cameraLeft);
+        renderer.rotateInput.right = Boolean(kb.cameraRight) && keys.has(kb.cameraRight);
+      } else {
+        renderer.rotateInput.left = false;
+        renderer.rotateInput.right = false;
+      }
+
       // Camera-relative WASD movement
       if (!modalRef.current) {
-        const keys = keysRef.current;
         let kx = 0;
         let kz = 0;
         if (keys.has('w')) kz += 1;

@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as engine from '../game/engine.js';
 import { RACES, getSpec } from '../game/classes.js';
 import { ITEMS } from '../game/items.js';
+import { getKeybinds, keyLabel } from '../game/keybinds.js';
 import { MOB_SPAWN_BY_ID, MOB_TYPES, NODE_BY_ID, NODE_TYPES, QUEST_BY_ID } from './hudImports.js';
 import { Minimap } from './Minimap.jsx';
 
-const KEY_LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];
 const SLOT_COUNT = 12;
 
 function pct(cur, max) {
@@ -211,6 +211,9 @@ function ActionBar({ state, actions }) {
   const cls = engine.getClass(state);
   const st = engine.getStats(state);
   const resDef = engine.getResourceDef(state);
+  const kb = getKeybinds(state);
+  const slotKey = (i) => keyLabel(kb[`ability${i}`]);
+  const utilKey = (id) => keyLabel(kb[id]);
   const cdGcd = cls.gcd || 1.2;
   const gcdPct = state.gcd > 0 ? Math.min(100, (state.gcd / cdGcd) * 100) : 0;
   const action = state.action?.kind === 'gather' ? state.action : null;
@@ -223,8 +226,94 @@ function ActionBar({ state, actions }) {
     gatherPct = Math.max(0, Math.min(100, (1 - action.timer / action.duration) * 100));
   }
 
+  // ---- Draggable spell bar ----
+  const barRef = useRef(null);
+  const dragRef = useRef(null);
+  const [barPos, setBarPos] = useState(() => state.settings.barPosition || null);
+  const [dragging, setDragging] = useState(false);
+  useEffect(() => {
+    setBarPos(state.settings.barPosition || null);
+  }, [state.settings.barPosition]);
+
+  const clampBar = (d, clientX, clientY) => {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const nx = Math.min(Math.max(8, d.left + (clientX - d.startX)), Math.max(8, W - d.width - 8));
+    const ny = Math.min(Math.max(8, d.top + (clientY - d.startY)), Math.max(8, H - d.height - 8));
+    return { xPct: nx / W, yPct: ny / H };
+  };
+  const onGripDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const wrap = barRef.current;
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    dragRef.current = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+      moved: false,
+    };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    setDragging(true);
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const onGripMove = (e) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 3) d.moved = true;
+    if (d.moved) setBarPos(clampBar(d, e.clientX, e.clientY));
+  };
+  const onGripUp = (e) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    dragRef.current = null;
+    setDragging(false);
+    if (d.moved) {
+      const pos = clampBar(d, e.clientX, e.clientY);
+      setBarPos(pos);
+      actions.setBarPosition(pos);
+    }
+  };
+  const resetBarPosition = () => {
+    setBarPos(null);
+    actions.resetBarPosition();
+  };
+
+  let wrapStyle;
+  if (barPos) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const rect = barRef.current?.getBoundingClientRect();
+    const bw = rect?.width || 720;
+    const bh = rect?.height || 150;
+    const left = Math.min(Math.max(8, barPos.xPct * W), Math.max(8, W - bw - 8));
+    const top = Math.min(Math.max(8, barPos.yPct * H), Math.max(8, H - bh - 8));
+    wrapStyle = { left: `${left}px`, top: `${top}px`, bottom: 'auto', transform: 'none' };
+  }
+
   return (
-    <div className="action-bar-wrap">
+    <div ref={barRef} className={`action-bar-wrap ${barPos ? 'is-custom' : ''} ${dragging ? 'is-dragging' : ''}`} style={wrapStyle}>
+      <div
+        className="bar-grip"
+        title="Drag to move the spell bar · Double-click to reset its position"
+        onPointerDown={onGripDown}
+        onPointerMove={onGripMove}
+        onPointerUp={onGripUp}
+        onPointerCancel={onGripUp}
+        onDoubleClick={resetBarPosition}
+      >
+        <span aria-hidden="true">⠿</span>
+        <em>Drag bar</em>
+      </div>
       {(action || state.gcd > 0) && (
         <div className="action-progress">
           {action ? (
@@ -245,11 +334,11 @@ function ActionBar({ state, actions }) {
         <div className="ability-slots">
           {Array.from({ length: SLOT_COUNT }).map((_, i) => {
             const ab = hotbar[i];
+            const k = slotKey(i);
             if (!ab) {
-              const keyLabel = KEY_LABELS[i];
               return (
-                <div key={i} className="ability-slot is-empty" title={`Empty slot (${keyLabel})`}>
-                  <span className="key">{keyLabel}</span>
+                <div key={i} className="ability-slot is-empty" title={`Empty slot (${k})`}>
+                  <span className="key">{k}</span>
                 </div>
               );
             }
@@ -267,11 +356,11 @@ function ActionBar({ state, actions }) {
                 }`}
                 style={{ '--school': schoolColor(ab.school) }}
                 onClick={() => actions.castIndex(i)}
-                title={`${ab.name} — ${ab.desc}\nCost: ${ab.cost || 0} ${resDef.name}${ab.cooldown ? ` · Cooldown: ${ab.cooldown}s` : ''}${
+                title={`${ab.name} [${k}] — ${ab.desc}\nCost: ${ab.cost || 0} ${resDef.name}${ab.cooldown ? ` · Cooldown: ${ab.cooldown}s` : ''}${
                   ab.range ? ` · Range: ${ab.range}` : ''
                 }`}
               >
-                <span className="key">{KEY_LABELS[i]}</span>
+                <span className="key">{k}</span>
                 <span className="ab-icon">{ab.icon}</span>
                 {ab.cost > 0 && <span className="ab-cost">{ab.cost}</span>}
                 {cd > 0 && (
@@ -290,27 +379,33 @@ function ActionBar({ state, actions }) {
             type="button"
             className={`util-btn ${state.mounted ? 'is-active' : ''}`}
             onClick={() => actions.toggleMount()}
-            title={state.level >= 20 ? 'Mount / Dismount (Z) — +90% movement speed out of combat' : 'Mount unlocks at level 20'}
+            title={state.level >= 20 ? `Mount / Dismount (${utilKey('mount')}) — +90% movement speed out of combat` : 'Mount unlocks at level 20'}
             disabled={state.level < 20}
           >
             <span>🐎</span>
-            <kbd>Z</kbd>
+            <kbd>{utilKey('mount')}</kbd>
           </button>
-          <button type="button" className="util-btn" onClick={() => actions.hearthstone()} title="Hearthstone (X) — return to the Crossroads (2 min cooldown)" disabled={state.hearthCd > 0}>
+          <button
+            type="button"
+            className="util-btn"
+            onClick={() => actions.hearthstone()}
+            title={`Hearthstone (${utilKey('hearthstone')}) — return to the Crossroads (2 min cooldown)`}
+            disabled={state.hearthCd > 0}
+          >
             <span>{state.hearthCd > 0 ? Math.ceil(state.hearthCd) : '🏠'}</span>
-            <kbd>X</kbd>
+            <kbd>{utilKey('hearthstone')}</kbd>
           </button>
-          <button type="button" className="util-btn" onClick={() => actions.quickUseFood()} title="Eat best food / bandage (F)">
+          <button type="button" className="util-btn" onClick={() => actions.quickUseFood()} title={`Eat best food / bandage (${utilKey('food')})`}>
             <span>🍣</span>
-            <kbd>F</kbd>
+            <kbd>{utilKey('food')}</kbd>
           </button>
-          <button type="button" className="util-btn" onClick={() => actions.quickUsePotion()} title="Drink best potion (G)">
+          <button type="button" className="util-btn" onClick={() => actions.quickUsePotion()} title={`Drink best potion (${utilKey('potion')})`}>
             <span>🧪</span>
-            <kbd>G</kbd>
+            <kbd>{utilKey('potion')}</kbd>
           </button>
-          <button type="button" className="util-btn" onClick={() => actions.selectNearestMob()} title="Target nearest enemy (Tab)">
+          <button type="button" className="util-btn" onClick={() => actions.selectNearestMob()} title={`Target nearest enemy (${utilKey('target')})`}>
             <span>🎯</span>
-            <kbd>Tab</kbd>
+            <kbd>{utilKey('target')}</kbd>
           </button>
         </div>
       </div>
@@ -382,6 +477,7 @@ function DeathOverlay({ state, actions }) {
 }
 
 export default function Hud({ state, actions, openModal, toasts }) {
+  const kb = getKeybinds(state);
   return (
     <div className="hud">
       <div className="hud-top-left">
@@ -394,45 +490,50 @@ export default function Hud({ state, actions, openModal, toasts }) {
       <div className="hud-top-right">
         <Minimap state={state} onOpenMap={() => openModal('map')} />
         <nav className="side-menu" aria-label="Panels">
-          <button type="button" onClick={() => openModal('inventory')} title="Inventory (I)">
+          <button type="button" onClick={() => openModal('inventory')} title={`Inventory (${keyLabel(kb.panelInventory)})`}>
             <span>🎒</span>
             <em>Bag</em>
-            <kbd>I</kbd>
+            <kbd>{keyLabel(kb.panelInventory)}</kbd>
           </button>
-          <button type="button" onClick={() => openModal('skills')} title="Skills (K)">
+          <button type="button" onClick={() => openModal('skills')} title={`Skills (${keyLabel(kb.panelSkills)})`}>
             <span>📊</span>
             <em>Skills</em>
-            <kbd>K</kbd>
+            <kbd>{keyLabel(kb.panelSkills)}</kbd>
           </button>
-          <button type="button" onClick={() => openModal('professions')} title="Professions & Crafting (P)">
+          <button type="button" onClick={() => openModal('professions')} title={`Professions & Crafting (${keyLabel(kb.panelProfessions)})`}>
             <span>🔨</span>
             <em>Craft</em>
-            <kbd>P</kbd>
+            <kbd>{keyLabel(kb.panelProfessions)}</kbd>
           </button>
-          <button type="button" onClick={() => openModal('talents')} title="Specialization & Talents (N)">
+          <button type="button" onClick={() => openModal('talents')} title={`Specialization & Talents (${keyLabel(kb.panelTalents)})`}>
             <span>🌟</span>
             <em>Talents</em>
-            <kbd>N</kbd>
+            <kbd>{keyLabel(kb.panelTalents)}</kbd>
           </button>
-          <button type="button" onClick={() => openModal('character')} title="Character (C)">
+          <button type="button" onClick={() => openModal('character')} title={`Character (${keyLabel(kb.panelCharacter)})`}>
             <span>🧙</span>
             <em>Hero</em>
-            <kbd>C</kbd>
+            <kbd>{keyLabel(kb.panelCharacter)}</kbd>
           </button>
-          <button type="button" onClick={() => openModal('quests')} title="Quest Log (L)">
+          <button type="button" onClick={() => openModal('quests')} title={`Quest Log (${keyLabel(kb.panelQuests)})`}>
             <span>📜</span>
             <em>Quests</em>
-            <kbd>L</kbd>
+            <kbd>{keyLabel(kb.panelQuests)}</kbd>
           </button>
-          <button type="button" onClick={() => openModal('map')} title="World Map & Flights (M)">
+          <button type="button" onClick={() => openModal('map')} title={`World Map & Flights (${keyLabel(kb.panelMap)})`}>
             <span>🗺️</span>
             <em>Map</em>
-            <kbd>M</kbd>
+            <kbd>{keyLabel(kb.panelMap)}</kbd>
           </button>
-          <button type="button" onClick={() => openModal('help')} title="Help & Settings (H)">
+          <button type="button" onClick={() => openModal('keybinds')} title={`Keybinds & Controls (${keyLabel(kb.panelKeybinds)})`}>
+            <span>⌨️</span>
+            <em>Keys</em>
+            <kbd>{keyLabel(kb.panelKeybinds)}</kbd>
+          </button>
+          <button type="button" onClick={() => openModal('help')} title={`Help & Settings (${keyLabel(kb.panelHelp)})`}>
             <span>❔</span>
             <em>Help</em>
-            <kbd>H</kbd>
+            <kbd>{keyLabel(kb.panelHelp)}</kbd>
           </button>
         </nav>
       </div>

@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import * as engine from '../game/engine.js';
 import { ABILITIES, ABILITY_LIST, CLASSES, RACES, TALENTS, getClassSpecs, getSpec } from '../game/classes.js';
 import { EQUIP_SLOTS, ITEMS, SLOT_LABELS, itemSellValue } from '../game/items.js';
 import { PROFESSIONS, RECIPES } from '../game/recipes.js';
 import { MAX_SKILL_LEVEL, SKILLS, SKILL_GROUPS } from '../game/skills.js';
+import { KEYBIND_ACTIONS, KEYBIND_GROUPS, RESERVED_KEYS, getKeybinds, keyLabel, normalizeKey } from '../game/keybinds.js';
 import { NODE_TYPES, QUESTS, QUEST_BY_ID, VENDOR_STOCK, ZONE_IDS, ZONES } from '../game/worldData.js';
 import { NPC_BY_ID } from '../game/world.js';
 import { zoneAt } from '../game/world.js';
@@ -1153,8 +1154,131 @@ function NpcPanel({ state, actions, close, npcId }) {
 // Help & settings
 // ---------------------------------------------------------------------------
 
-function HelpPanel({ state, actions, close }) {
+function KeybindsPanel({ state, actions, close }) {
+  const [capturing, setCapturing] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const kb = getKeybinds(state);
+  const hotbar = engine.getHotbar(state);
+
+  useEffect(() => {
+    if (!capturing) return undefined;
+    const onKey = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat) return;
+      const token = normalizeKey(e.key);
+      if (token === 'escape') {
+        setCapturing(null);
+        setNotice(null);
+        return;
+      }
+      if (token === 'backspace' || token === 'delete') {
+        actions.unbindKeybind(capturing);
+        setCapturing(null);
+        setNotice({ kind: 'ok', text: 'Key unbound. Click the button again to assign a new key.' });
+        return;
+      }
+      if (token === null) return;
+      if (RESERVED_KEYS.includes(token)) {
+        setNotice({ kind: 'warn', text: `${keyLabel(token)} is reserved for movement or closing panels. Choose another key.` });
+        return;
+      }
+      const result = actions.assignKeybind(capturing, token);
+      if (result?.ok) {
+        setNotice({
+          kind: 'ok',
+          text: result.displaced
+            ? `Bound ${keyLabel(token)}. Swapped keys with ${KEYBIND_ACTIONS.find((a) => a.id === result.displaced)?.label || 'another action'}.`
+            : `Bound ${keyLabel(token)}.`,
+        });
+      }
+      setCapturing(null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [capturing, actions]);
+
+  return (
+    <Modal title="Keybinds & Controls" icon="⌨️" onClose={close} wide extraClass="keybinds-modal">
+      <div className="keybinds-topline">
+        <span className="muted small-note">
+          Click a key button, then press the key you want. Conflicts swap automatically. Backspace unbinds a key.{' '}
+          <b>W A S D</b> (movement) and <b>Esc</b> (close panels) are reserved.
+        </span>
+      </div>
+      {notice && <div className={`keybind-notice ${notice.kind}`}>{notice.text}</div>}
+      <div className="keybinds-grid">
+        {KEYBIND_GROUPS.map((group) => (
+          <section key={group} className="keybind-group">
+            <h3 className="side-title">{group}</h3>
+            <div className="keybind-list">
+              {KEYBIND_ACTIONS.filter((a) => a.group === group).map((action) => {
+                const ability = action.slot != null ? hotbar[action.slot] : null;
+                const isCapturing = capturing === action.id;
+                const bound = kb[action.id];
+                return (
+                  <div key={action.id} className={`keybind-row ${isCapturing ? 'is-capturing' : ''}`}>
+                    <span className="keybind-icon">{action.slot != null ? ability?.icon || '·' : action.icon}</span>
+                    <div className="keybind-info">
+                      <b>
+                        {action.slot != null
+                          ? `Slot ${action.slot + 1}${ability ? ` — ${ability.name}` : ' — Empty'}`
+                          : action.label}
+                      </b>
+                      <small>{action.slot != null ? ability?.desc || 'Unlocks as you level up or choose a specialization' : action.desc}</small>
+                    </div>
+                    <button
+                      type="button"
+                      className={`keybind-key ${isCapturing ? 'is-listening' : ''} ${bound ? '' : 'is-unbound'}`}
+                      onClick={() => {
+                        setNotice(null);
+                        setCapturing(isCapturing ? null : action.id);
+                      }}
+                      title="Click, then press a new key. Backspace unbinds."
+                    >
+                      {isCapturing ? 'Press a key…' : keyLabel(bound)}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+      <div className="keybinds-actions">
+        <button
+          type="button"
+          className="gold-btn small"
+          onClick={() => {
+            actions.resetKeybinds();
+            setCapturing(null);
+            setNotice({ kind: 'ok', text: 'All keys reset to defaults.' });
+          }}
+        >
+          ↺ Reset Keys to Defaults
+        </button>
+        <button
+          type="button"
+          className="ghost-btn"
+          onClick={() => {
+            actions.resetBarPosition();
+            setNotice({ kind: 'ok', text: 'Spell bar moved back to the bottom center.' });
+          }}
+        >
+          ↺ Reset Spell Bar Position
+        </button>
+        <span className="muted small-note keybinds-tip">
+          Tip: drag the ⠿ handle above the spell bar to move it; double-click the handle to snap it back to the bottom.
+        </span>
+      </div>
+    </Modal>
+  );
+}
+
+function HelpPanel({ state, actions, close, openModal }) {
   const soundOn = state.settings?.sound !== false;
+  const kb = getKeybinds(state);
+  const abilityKeys = Array.from({ length: 12 }, (_, i) => keyLabel(kb[`ability${i}`])).join(' ');
   return (
     <Modal title="Help & Settings" icon="❔" onClose={close} wide extraClass="help-modal">
       <div className="help-layout">
@@ -1163,28 +1287,43 @@ function HelpPanel({ state, actions, close }) {
           <table className="controls-table">
             <tbody>
               <tr><td>Left click ground</td><td>Walk to location</td></tr>
-              <tr><td>Left click monster / resource / NPC</td><td>Target, gather, or talk</td></tr>
+              <tr><td>Left click monster / resource / NPC (or its nameplate)</td><td>Target, gather, or talk — clicks near objects count too</td></tr>
               <tr><td>Right-drag or drag</td><td>Orbit camera</td></tr>
               <tr><td>Mouse wheel / pinch</td><td>Zoom camera</td></tr>
-              <tr><td>Q / E</td><td>Rotate camera</td></tr>
+              <tr><td>{keyLabel(kb.cameraLeft)} / {keyLabel(kb.cameraRight)}</td><td>Rotate camera</td></tr>
               <tr><td>W A S D</td><td>Move (camera-relative)</td></tr>
-              <tr><td>1 2 3 4 5 6 7 8 9 0 - =</td><td>Use hotbar abilities</td></tr>
-              <tr><td>Tab</td><td>Target nearest enemy</td></tr>
-              <tr><td>Z / X</td><td>Mount / Hearthstone</td></tr>
-              <tr><td>F / G</td><td>Eat food / drink potion</td></tr>
-              <tr><td>I K P N C L M H</td><td>Panels (bag, skills, craft, talents, hero, quests, map, help)</td></tr>
+              <tr><td className="keys-cell">{abilityKeys}</td><td>Use hotbar abilities</td></tr>
+              <tr><td>{keyLabel(kb.target)}</td><td>Target nearest enemy</td></tr>
+              <tr><td>{keyLabel(kb.mount)} / {keyLabel(kb.hearthstone)}</td><td>Mount / Hearthstone</td></tr>
+              <tr><td>{keyLabel(kb.food)} / {keyLabel(kb.potion)}</td><td>Eat food / drink potion</td></tr>
+              <tr>
+                <td>
+                  {[kb.panelInventory, kb.panelSkills, kb.panelProfessions, kb.panelTalents, kb.panelCharacter, kb.panelQuests, kb.panelMap, kb.panelKeybinds, kb.panelHelp]
+                    .map((k) => keyLabel(k))
+                    .join(' ')}
+                </td>
+                <td>Panels (bag, skills, craft, talents, hero, quests, map, keys, help)</td>
+              </tr>
               <tr><td>Esc</td><td>Close panel</td></tr>
             </tbody>
           </table>
+          <div className="help-controls-actions">
+            <button type="button" className="ghost-btn" onClick={() => openModal('keybinds')}>
+              ⌨️ Configure Keybinds ({keyLabel(kb.panelKeybinds)})
+            </button>
+            <span className="muted small-note">Every ability slot, utility, camera and panel key can be rebound and saved.</span>
+          </div>
           <h3 className="side-title" style={{ marginTop: 16 }}>How to Play</h3>
           <ul className="help-tips">
             <li><b>Gather:</b> click glowing trees, ore veins, herbs, fishing ripples or dig sites. You walk over and gather automatically.</li>
-            <li><b>Craft:</b> open Professions (P) to smelt, cook, brew, stitch, enchant and forge. Higher tiers need higher skill levels.</li>
+            <li><b>Craft:</b> open Professions ({keyLabel(kb.panelProfessions)}) to smelt, cook, brew, stitch, enchant and forge. Higher tiers need higher skill levels.</li>
             <li><b>Fight:</b> click a monster to walk into range and auto-attack. Press ability keys while in range. Rage builds with auto-attacks; mana regenerates; energy is fast.</li>
-            <li><b>Level 10:</b> choose a specialization (N) for two signature abilities and a passive bonus.</li>
-            <li><b>Level 20:</b> press Z to mount up for +90% movement speed outside combat.</li>
+            <li><b>Spell bar:</b> drag the ⠿ handle above the bar to move it anywhere on screen; double-click the handle to snap it back. Its position is saved with your character.</li>
+            <li><b>Keybinds:</b> open Keybinds ({keyLabel(kb.panelKeybinds)}) to remap ability keys, utilities, camera rotation and panel shortcuts. Conflicts swap keys automatically.</li>
+            <li><b>Level 10:</b> choose a specialization ({keyLabel(kb.panelTalents)}) for two signature abilities and a passive bonus.</li>
+            <li><b>Level 20:</b> press {keyLabel(kb.mount)} to mount up for +90% movement speed outside combat.</li>
             <li><b>Quests:</b> accept from quest givers with ❗, complete objectives, and rewards arrive automatically.</li>
-            <li><b>Flight paths:</b> use the World Map (M) or a flight master to fly between town hubs for gold.</li>
+            <li><b>Flight paths:</b> use the World Map ({keyLabel(kb.panelMap)}) or a flight master to fly between town hubs for gold.</li>
             <li><b>Death:</b> you respawn at the nearest graveyard for free. No item loss.</li>
           </ul>
           <button
@@ -1266,8 +1405,10 @@ export default function GameModal({ modal, state, actions, close, openModal }) {
       return <CharacterPanel state={state} close={close} openModal={openModal} />;
     case 'npc':
       return <NpcPanel state={state} actions={actions} close={close} npcId={modal.data} />;
+    case 'keybinds':
+      return <KeybindsPanel state={state} actions={actions} close={close} />;
     case 'help':
-      return <HelpPanel state={state} actions={actions} close={close} />;
+      return <HelpPanel state={state} actions={actions} close={close} openModal={openModal} />;
     default:
       return null;
   }

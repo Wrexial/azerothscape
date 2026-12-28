@@ -139,7 +139,7 @@ export class WorldRenderer {
     this.focusInit = false;
     this.shake = 0;
     this.hurtFlash = 0;
-    this.rotateInput = { q: false, e: false };
+    this.rotateInput = { left: false, right: false };
 
     // ---- FX / animation state ---------------------------------------------
     this.pickables = [];
@@ -676,22 +676,11 @@ export class WorldRenderer {
       this.dist = clamp(this.dist * (1 + e.deltaY * 0.0011), 7, 36);
     };
 
-    this._onKeyDown = (e) => {
-      if (e.key === 'q' || e.key === 'Q') this.rotateInput.q = true;
-      if (e.key === 'e' || e.key === 'E') this.rotateInput.e = true;
-    };
-    this._onKeyUp = (e) => {
-      if (e.key === 'q' || e.key === 'Q') this.rotateInput.q = false;
-      if (e.key === 'e' || e.key === 'E') this.rotateInput.e = false;
-    };
-
     canvas.addEventListener('pointerdown', this._onPointerDown);
     window.addEventListener('pointermove', this._onPointerMove);
     window.addEventListener('pointerup', this._onPointerUp);
     window.addEventListener('pointercancel', this._onPointerUp);
     canvas.addEventListener('wheel', this._onWheel, { passive: false });
-    window.addEventListener('keydown', this._onKeyDown);
-    window.addEventListener('keyup', this._onKeyUp);
   }
 
   resize() {
@@ -1198,8 +1187,8 @@ export class WorldRenderer {
     const playerDef = state.position;
 
     // 2. Camera focus + rotation input
-    if (this.rotateInput.q) this.yaw += dt * 1.8;
-    if (this.rotateInput.e) this.yaw -= dt * 1.8;
+    if (this.rotateInput.left) this.yaw += dt * 1.8;
+    if (this.rotateInput.right) this.yaw -= dt * 1.8;
     const focusY = heightAt(playerDef.x, playerDef.z) + 1.8;
     if (!this.focusInit) {
       this.camFocus.set(playerDef.x, focusY, playerDef.z);
@@ -1787,8 +1776,6 @@ export class WorldRenderer {
     window.removeEventListener('pointermove', this._onPointerMove);
     window.removeEventListener('pointerup', this._onPointerUp);
     window.removeEventListener('pointercancel', this._onPointerUp);
-    window.removeEventListener('keydown', this._onKeyDown);
-    window.removeEventListener('keyup', this._onKeyUp);
     for (const r of this.rings) {
       this.scene.remove(r.mesh);
       r.mesh.material.dispose();

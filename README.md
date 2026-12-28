@@ -1,7 +1,7 @@
 # Azerothscape
 
 **A 3D RuneScape-style skilling & raiding RPG set in a World of Warcraft–inspired world.**  
-Pick from **13 classes** and 8 races, explore six hand-built 3D zones, master 21 skills, craft or loot 110 pieces of gear, choose a specialization, and bring down five elite bosses — including the Echo of Kel'Thuzad.
+Pick from **13 classes** and 8 races, explore **eight** hand-built 3D zones, tackle **74 quests** (59 at level 30 or below), master 21 skills, craft or loot 110 pieces of gear, choose a specialization, and bring down **seven** elite bosses — from Hogger and Edwin VanCleef to Stitches and the Echo of Kel'Thuzad.
 
 Built with **React 18 + Three.js + Vite**, fully client-side, saved automatically in your browser. Hosted on **Netlify**, source on **GitHub**.
 
@@ -28,6 +28,14 @@ Built with **React 18 + Three.js + Vite**, fully client-side, saved automaticall
 | --- | --- |
 | ![Durotar](docs/durotar.jpg) | ![Boss fight](docs/boss.jpg) |
 
+| Westfall (Sentinel Hill) | Duskwood (Darkshire) |
+| --- | --- |
+| ![Westfall](docs/westfall.jpg) | ![Duskwood](docs/duskwood.jpg) |
+
+| Bounty boards & repeatable quests | Treasure chests & Harvest Golems |
+| --- | --- |
+| ![Bounty board](docs/bounties.jpg) | ![Treasure chest](docs/chest.jpg) |
+
 | Specializations & talents | Professions & crafting |
 | --- | --- |
 | ![Talents](docs/talents.jpg) | ![Professions](docs/professions.jpg) |
@@ -52,8 +60,8 @@ Built with **React 18 + Three.js + Vite**, fully client-side, saved automaticall
 
 ### A living 3D world
 - **True 3D, no game engine needed** — procedural low-poly terrain, water, clouds, biome-coloured vertex terrain and a third-person orbit camera built with Three.js.
-- **Six zones, one seamless continent**: The Crossroads (central hub), Elwynn Vale (lush forest, Lv 1–10), Durotar Wastes (red canyons, Lv 8–20), Ashenvale Glade (dark twilight forest, Lv 18–32), Tanaris Dunes (desert, Lv 30–46) and Icecrown Peaks (frozen mountains, Lv 46–60). Each zone has its own sky, fog, terrain palette, trees, mobs and mood.
-- **Towns with landmarks**: every hub has a quest giver, vendor, banker, flight master, furnace, anvil, cooking fire, a glowing rune shrine, lamp posts, crates, barrels, houses and a flight roost. Click stations to jump straight into crafting.
+- **Eight zones, one seamless continent**: The Crossroads (central hub, Lv 1–60), Elwynn Vale (lush forest, Lv 1–10), Westfall (golden farmland, Lv 6–16), Durotar Wastes (red canyons, Lv 8–20), Duskwood (haunted twilight wood, Lv 16–28), Ashenvale Glade (dark twilight forest, Lv 18–32), Tanaris Dunes (desert, Lv 30–46) and Icecrown Peaks (frozen mountains, Lv 46–60). Each zone has its own sky, fog, terrain palette, trees, mobs and mood; three low-level routes (Elwynn → Westfall, Durotar, and Duskwood) keep the early game varied.
+- **Towns with landmarks**: every hub has a quest giver, vendor, banker, flight master, **bounty board**, furnace, anvil, cooking fire, a glowing rune shrine, lamp posts, crates, barrels, houses and a flight roost. Click stations to jump straight into crafting, or click a bounty board to pick up repeatable work.
 - **Click-to-move, RuneScape style**: click the ground to walk, click trees/ore/herbs/fishing ripples/dig sites to gather, click monsters to attack, click NPCs to talk. Picking is forgiving: exact mesh raycasts fall back to generous screen-space hit areas around each object, nameplates are clickable directly (with glowing hover feedback), and the cursor turns into a pointer over anything interactable — on desktop and with extra touch padding on mobile. Also supports WASD, camera orbit (drag / Q / E), zoom (wheel / pinch), and touch.
 - **Atmosphere**: zone-blended sky and fog, animated water, drifting clouds, swaying trees, rippling fishing spots, flickering fires, rotating rune crystals, and glowing spell effects.
 
@@ -92,42 +100,45 @@ All skills have independent XP curves up to level 99 with individual level-up to
   - **Fishing** — click shoreline ripples in each zone's lake for 5 fish tiers.
   - **Herbalism** — 5 herbs (Peacebloom → Icecap).
   - **Skinning** — automatically skin beasts you slay for 5 hide tiers.
-  - **Archaeology** — excavate dig sites in Tanaris for relics, gold and XP.
+  - **Archaeology** — excavate dig sites in Tanaris for relics, gold and XP, and crack open **33 treasure chests** scattered across all eight zones for gold, potions, cloth, cooking ingredients and a chance at rolled gear. Chests show as orange dots on the world map, respawn on a timer, and count toward quests and bounties.
 - **Artisan (9):**
   - **Smithing** — smelt ores/alloys into 8 bars and forge swords, axes, daggers, helms, chestplates, legplates and warboots (56 recipes).
   - **Fletching** — carve 6 tiers of bows and staves from logs.
   - **Leatherworking** — stitch 5 tiers of leather armor.
   - **Tailoring** — weave 4 tiers of cloth hoods, robes and leggings.
-  - **Cooking** — cook 5 kinds of fish into percentage-healing food.
+  - **Cooking** — cook 8 recipes: 5 fish dishes plus roasted boar, grilled wolf steak and hearty stew (percentage healing; hearty stew also grants +5% damage for 60s). Beasts now drop boar and wolf meat.
   - **Alchemy** — brew healing/mana potions and elixirs (+damage, damage reduction, flask) from herbs and vials.
   - **First Aid** — weave 4 tiers of bandages.
   - **Enchanting** — disenchant any gear into Arcane Dust and inscribe 4 permanent-stat **enchant scrolls**.
   - **Jewelcrafting** — set 5 tiers of gems into rings and trinkets.
 
-139 recipes in total. Crafting uses the same inventory as everything else, shows have/need ingredient counts, and grants skill XP.
+142 recipes in total. Crafting uses the same inventory as everything else, shows have/need ingredient counts, and grants skill XP.
 
 ### Gear, loot, inventory & economy
 - **110 generated gear items** across 7 equipment slots (weapon, helm, chest, legs, boots, ring, trinket), with Power, Armor, Stamina and Crit stats and level requirements. Loot rolls prefer class-appropriate weapon types.
 - **28-slot bag** with stackable materials (up to 999), unique gear instances, click-to-inspect details, equip/unequip, sell, disenchant, and auto-sell overflow.
 - **120-slot bank** with individual deposits/withdrawals plus "Deposit All Materials".
-- **Vendors** sell vials, potions, food and starter weapons; buy anything, or one-click sell all relics.
+- **Vendors** sell vials, potions, food (including roasted boar and grilled wolf steak), and starter weapons; buy anything, or one-click sell all relics.
 - **Gold** from kills, quests, relic sales and auto-sold overflow. Human/racial gold bonuses apply.
-- **Quick-use keys**: `F` eats the best food/bandage, `G` drinks the best potion.
+- **Quick-use keys**: `F` eats the best food/bandage (fish, cooked meat or hearty stew), `G` drinks the best potion.
 
 ### Quests, bosses & travel
-- **18 quests** across all hubs: kill, gather, craft and archaeology objectives, auto-completing with XP, gold, gear and consumable rewards. Quest givers show a bouncing gold `❗`; the HUD tracker shows live progress.
-- **5 elite bosses** — Hogger (Elwynn), Jin'Zakk the Hexer (Durotar), Shade of Xavius (Ashenvale), Oggrak the Sandbreaker (Tanaris) and Echo of Kel'Thuzad (Icecrown). Bosses have 3.1× health, a golden crown, an aura ring, hit harder, enrage at 50% HP, drop two pieces of gear and respawn after 75 seconds.
-- **80 monster spawns** across 15 monster types using 9 procedural 3D archetypes (boar, wolf, scorpion, spider, lizard, ogre, humanoid, undead, skeleton) with elite scaling, idle bob, aggro lunge and nameplates with health bars.
+- **74 quests** across all hubs — **59 at level 30 or below** — covering kill, gather, craft, chest and archaeology objectives, auto-completing with XP, gold, gear and consumable rewards. Multi-step chains unlock new hubs and boss contracts (first steps → road wardens / Westfall call, wolves → gnolls, Westfall bandits → VanCleef, Duskwood ghouls → Stitches). Quest givers show a bouncing gold `❗`; the HUD tracker shows live progress.
+- **Bounty boards**: every hub has a bounty board (📋) offering **16 repeatable quests** (two per zone, 12 of them low/mid level). Each has a 3-minute restock cooldown after claiming, shown with live countdown timers and `🔁 Bounty` tags so there is always something to do at any level.
+- **7 elite bosses** — Hogger (Elwynn, Lv 10), Edwin VanCleef (Westfall, Lv 16), Jin'Zakk the Hexer (Durotar, Lv 20), Stitches (Duskwood, Lv 28), Shade of Xavius (Ashenvale, Lv 32), Oggrak the Sandbreaker (Tanaris, Lv 46) and Echo of Kel'Thuzad (Icecrown, Lv 60). Bosses have 3.1× health, a golden crown, an aura ring, hit harder, enrage at 50% HP, drop two pieces of gear and respawn after 75 seconds.
+- **145 monster spawns** across 30 monster types using 10 procedural 3D archetypes (boar, wolf, scorpion, spider, lizard, ogre, **golem**, humanoid, undead, skeleton) with elite scaling, idle bob, aggro lunge and nameplates with health bars. New low/mid threats include Defias Bandits, Harvest Golems, Murloc Foragers, Worgen Stalkers, Duskweb Spiders, Restless Ghouls and Razorback Boars.
+- **Monster special attacks**: every monster type has a signature move on an 8–16s cooldown — frenzy/enrage, self-heal, a damage-absorbing shield, a ranged bolt or a heavy ground slam. Specials are announced in the combat log and floating text, fire visible projectiles or bursts, and flag the target frame (`⚡ Enraged`, `🛡 Shielded`).
+- **33 treasure chests** in every zone: walk up and interact to loot gold, tiered potions, cloth, cooking ingredients and a chance at class-appropriate rolled gear. Opening a chest advances chest quests/bounties and counts on your character sheet.
 - **Flight paths**: every hub has a flight master; open the world map (`M`) and fly between hubs for a gold cost that scales with distance.
 - **Hearthstone** (`X`): return to the Crossroads on a 2-minute cooldown.
 - **Mount** (`Z`, level 20+): +90% movement speed outside combat.
 - **Death is forgiving**: you release to the nearest graveyard with 65% health, no item loss, and mobs drop aggro.
 
 ### Interface & quality of life
-- Full HUD: player frame (HP, resource, XP, Combo/Holy Power/Chi pips, buffs), target frame (HP, DoTs, debuffs, enrage), quest tracker, action bar with 12 ability slots + cooldown/GCD overlays + cost labels, five utility buttons, scrolling combat log, toast notifications, and a circular canvas minimap.
+- Full HUD: player frame (HP, resource, XP, Combo/Holy Power/Chi pips, buffs), target frame (HP, DoTs, debuffs, enrage/frenzy/shield flags), quest tracker, action bar with 12 ability slots + cooldown/GCD overlays + cost labels, five utility buttons, scrolling combat log, toast notifications, and a circular canvas minimap.
 - **Custom keybinds (28 actions)**: remap every ability slot, utility button (mount, hearthstone, food, potion, target), camera rotation key and panel shortcut from the **Keybinds & Controls** panel (`B`). Click a key button and press a key; conflicts swap keys automatically, Backspace unbinds, and one click resets everything to defaults. Labels on the action bar, utility buttons, side menu and Help panel update instantly, and bindings persist in your save. `W A S D` movement and `Esc` are reserved.
 - **Movable spell bar**: drag the small ⠿ handle above the action bar to place the spell bar anywhere on screen; it is clamped to stay inside the viewport, works with mouse and touch, saves its position with your character, and double-clicking the handle snaps it back to bottom-center.
-- Panels: **Inventory**, **Skills** (with "how to train" lists), **Professions** (9 tabs, ingredient counts, craft ×1/×5, disenchant list), **Talents & Specializations**, **Character sheet** (full stats, equipment, records), **Quest Log**, **World Map & flight paths**, **Keybinds & Controls**, **Bank**, **Vendor**, **NPC quest dialog**.
+- Panels: **Inventory**, **Skills** (with "how to train" lists), **Professions** (9 tabs, ingredient counts, craft ×1/×5, disenchant list), **Talents & Specializations**, **Character sheet** (full stats, equipment, records incl. chests opened), **Quest Log**, **World Map & flight paths** (8 hubs; chests shown on the map legend), **Keybinds & Controls**, **Bank**, **Vendor**, **NPC quest dialog** and **Bounty Boards** with active/restocking quest timers.
 - **Synthesized sound effects** via WebAudio (hits, casts, gathering, heals, level-ups, quests, deaths) with a toggle — zero audio files.
 - **Autosave** to `localStorage` every 4 seconds, on tab hide and on unload. Reloading restores level, gear, position, quests, bank, cooldowns-independent state, world mob/node respawns, settings and logs.
 - Responsive layout for desktop and mobile/touch, with pinch-zoom and one-finger orbit camera.
@@ -162,13 +173,13 @@ All non-reserved keys can be rebound from **Keybinds & Controls** (`B`): click a
 ```bash
 npm install
 npm run dev       # http://localhost:5173
-npm test          # node --test tests/*.test.js  (29 tests)
+npm test          # node --test tests/*.test.js  (33 tests)
 npm run build     # production build to dist/
 npm run preview   # preview the build
 npm run smoke     # build + headless Chrome/Edge end-to-end playthrough (screenshots to smoke-out/)
 ```
 
-`npm run smoke` needs Chrome or Edge installed (set `CHROME_PATH` if it is somewhere unusual). It starts a local preview, drives the real 3D game through CDP and checks 33 behaviours including 3D click raycasting, forgiving near-click picking, clickable nameplates, hover cursor feedback, WASD/camera rotation, keybind capture + routing + reset, spell-bar dragging + reset, gathering, quests, UI panels, flight paths, boss combat, persistence and zero console errors.
+`npm run smoke` needs Chrome or Edge installed (set `CHROME_PATH` if it is somewhere unusual). It starts a local preview, drives the real 3D game through CDP and checks 40 behaviours including 3D click raycasting, forgiving near-click picking, clickable nameplates, hover cursor feedback, WASD/camera rotation, keybind capture + routing + reset, spell-bar dragging + reset, gathering, chest looting, bounty boards + accepting a repeatable bounty, all 8 flight destinations (including Sentinel Hill and Darkshire), quests, UI panels, boss combat + special attacks, persistence and zero console errors.
 
 ### Deploying
 
@@ -190,6 +201,7 @@ azerothscape/
 ├── tests/
 │   ├── data.test.js            data integrity (abilities, items, recipes, world, quests)
 │   ├── engine.test.js          pure engine logic (combat, skills, crafting, quests, save…)
+│   ├── content.test.js         quest chains/bounties, chest loot, monster specials, meat cooking
 │   ├── keybinds.test.js        keybind defaults, swaps, reserved keys, migration, bar position
 │   └── helpers.mjs             deterministic test harness
 └── src/
@@ -201,13 +213,13 @@ azerothscape/
     │   ├── skills.js           21 skills, XP curves, char level curve, mob XP
     │   ├── classes.js          8 races, 13 classes, 7 resources, 175 abilities, 13 classes × 2 specs, talents
     │   ├── keybinds.js         default keybinds, 28 bindable actions, conflict swapping, key normalization, bar position
-    │   ├── items.js            181 items incl. 110 generated gear items, tiers, stats, loot rolls
-    │   ├── recipes.js          139 crafting recipes generated from tier tables
-    │   ├── worldData.js        zones, node types, mob types, NPCs, quests, vendor stock
-    │   ├── world.js            seeded noise terrain, lakes, deterministic node/mob/NPC placement
-    │   └── engine.js           state, stats, combat, AI, gathering, crafting, quests, travel, save
+    │   ├── items.js            186 items incl. 110 generated gear items, tiers, stats, loot rolls, meat/food
+    │   ├── recipes.js          142 crafting recipes (tier tables + meat cooking)
+    │   ├── worldData.js        8 zones, 7 lakes, 26 node types (incl. 3 chest tiers), 30 mob types w/ specials, 40 NPCs (8 bounty boards), 74 quests, vendor stock
+    │   ├── world.js            seeded noise terrain, lakes, deterministic placement of 400 nodes, 145 mobs, 40 NPCs, 24 stations, 7 bosses
+    │   └── engine.js           state, stats, combat, mob specials, chests, gathering, crafting, repeatable quests, travel, save
     ├── three/
-    │   ├── models.js           procedural low-poly models (player, mount, pets, mobs, nodes, NPCs, buildings, props)
+    │   ├── models.js           procedural low-poly models (player, mount, pets, mobs incl. golems, nodes incl. chests, NPCs incl. bounty boards, buildings, props)
     │   └── scene.js            Three.js renderer: terrain, water, sky, camera, input/raycasting, VFX, nameplates
     └── components/
         ├── CreateScreen.jsx    race/class/name selection + live class preview
@@ -229,11 +241,12 @@ azerothscape/
 
 ## Testing
 
-- **29 node:test tests** (unit + data integrity) run in ~0.2s:
-  - data tests validate every ability, spec, item, recipe, quest, giver, mob spawn, node placement, lake, zone and reward reference.
+- **33 node:test tests** (unit + data integrity) run in ~0.3s:
+  - data tests validate every ability, spec, item, recipe, quest, giver, mob spawn, node placement, lake, zone and reward reference, including 8 zones, 145 mob spawns, 40 NPCs, 8 bounty boards, 33 chests, ≥70 quests (≥55 low/mid, ≥16 repeatable) and a special attack on every mob type.
+  - content tests cover quest prerequisites + repeatable bounty cooldowns, chest looting/depletion/respawn/quest progress, all five monster special kinds (frenzy, heal, shield, bolt, slam), and beast meat drops → cooking → Hearty Stew buff → quick-use food.
   - keybind tests cover all 28 default bindings, key normalization/labels, conflict swapping, reserved-key rejection, unbinding, save migration/repair, action routing, and spell-bar position validation.
   - engine tests cover all 13 class starter kits (including dedicated Demon Hunter, Monk, Evoker resources, Chi finishers, ox pet, specs and hotbar-size tests), levelling/spec/talents, auto-attack combat + loot + respawns, ability costs/GCD/cooldowns/range/DoTs, shield/HoT/buff interactions, rogue combo points, AoE, gathering/depletion/respawn/quest completion, fishing + cooking + alchemy + consumables, smithing + gear + disenchanting + scrolls, overflow/bank/vendoring, travel/hearthstone/mount restrictions, death/release, pets/expiry, boss enrage, save round-trips and ability reachability at level 60.
-- **Browser smoke test** (`npm run smoke`) verifies the real build in headless Chrome/Edge with WebGL and 33 end-to-end checks; see `scripts/smoke.mjs`.
+- **Browser smoke test** (`npm run smoke`) verifies the real build in headless Chrome/Edge with WebGL and 40 end-to-end checks; see `scripts/smoke.mjs`.
 
 ---
 

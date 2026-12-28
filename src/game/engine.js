@@ -392,6 +392,9 @@ function makeMobState(spawn) {
     respawnAt: 0,
     attackTimer: 0,
     enraged: false,
+    specialTimer: 4,
+    frenzyTimer: 0,
+    shield: 0,
   };
 }
 
@@ -453,7 +456,7 @@ export function createGame({ name = 'Adventurer', race = 'human', className = 'w
     buffs: [],
     pet: null,
     tempPet: null,
-    quests: { active: {}, completed: [] },
+    quests: { active: {}, completed: [], cooldowns: {} },
     npcMarkers: {},
     world: { nodes: worldNodes, mobs: worldMobs },
     log: [],
@@ -475,6 +478,7 @@ export function createGame({ name = 'Adventurer', race = 'human', className = 'w
       damageDealt: 0,
       skinned: 0,
       dug: 0,
+      chestsOpened: 0,
     },
     settings: { sound: true, showNames: true, quality: 'high', keybinds: defaultKeybinds(), barPosition: null },
   };
@@ -692,7 +696,12 @@ export function quickUseFood(state) {
     if (!s) continue;
     const def = ITEMS[s.id];
     if (!def?.use?.healPct) continue;
-    const isFood = s.id.startsWith('cooked') || s.id.toLowerCase().includes('bandage');
+    const isFood =
+      s.id.startsWith('cooked') ||
+      s.id.toLowerCase().includes('bandage') ||
+      s.id === 'roastedBoar' ||
+      s.id === 'grilledWolfSteak' ||
+      s.id === 'heartyStew';
     if (isFood && def.use.healPct > bestPct) {
       bestPct = def.use.healPct;
       best = i;
@@ -1029,7 +1038,23 @@ function onLevelUp(state) {
 // ---------------------------------------------------------------------------
 
 export function getAvailableQuests(state, npcId) {
-  return QUESTS.filter((q) => q.giver === npcId && !state.quests.completed.includes(q.id) && !state.quests.active[q.id]);
+  const cooldowns = state.quests.cooldowns || {};
+  return QUESTS.filter((q) => {
+    if (q.giver !== npcId) return false;
+    if (state.quests.active[q.id]) return false;
+    if (state.quests.completed.includes(q.id) && !q.repeatable) return false;
+    if (q.repeatable && (cooldowns[q.id] || 0) > state.time) return false;
+    if (q.requires && !q.requires.every((rid) => state.quests.completed.includes(rid))) return false;
+    return true;
+  });
+}
+
+export function getNpcCooldownQuests(state, npcId) {
+  const cooldowns = state.quests.cooldowns || {};
+  return QUESTS.filter((q) => q.giver === npcId && q.repeatable && (cooldowns[q.id] || 0) > state.time).map((q) => ({
+    quest: q,
+    remaining: Math.ceil(cooldowns[q.id] - state.time),
+  }));
 }
 
 export function getNpcActiveQuests(state, npcId) {
@@ -1039,7 +1064,7 @@ export function getNpcActiveQuests(state, npcId) {
 export function refreshMarkers(state) {
   const markers = {};
   for (const npc of NPCS) {
-    if (npc.role !== 'quest') continue;
+    if (npc.role !== 'quest' && npc.role !== 'board') continue;
     const avail = getAvailableQuests(state, npc.id);
     const active = getNpcActiveQuests(state, npc.id);
     if (avail.length > 0) markers[npc.id] = '!';
@@ -1052,7 +1077,11 @@ export function refreshMarkers(state) {
 export function acceptQuest(state, questId) {
   const quest = QUEST_BY_ID[questId];
   if (!quest) return false;
-  if (state.quests.completed.includes(questId) || state.quests.active[questId]) return false;
+  const cooldowns = state.quests.cooldowns || {};
+  if (state.quests.active[questId]) return false;
+  if (state.quests.completed.includes(questId) && !quest.repeatable) return false;
+  if (quest.repeatable && (cooldowns[questId] || 0) > state.time) return false;
+  if (quest.requires && !quest.requires.every((rid) => state.quests.completed.includes(rid))) return false;
   const giver = NPC_BY_ID[quest.giver];
   if (giver && distToPlayer(state, giver.x, giver.z) > 12) {
     log(state, 'You need to speak with the quest giver first.', 'warn');
@@ -1078,6 +1107,7 @@ export function questEvent(state, evt) {
       else if (obj.type === 'gather' && evt.type === 'gather' && obj.item === evt.item) inc = evt.qty || 1;
       else if (obj.type === 'craft' && evt.type === 'craft' && obj.item === evt.item) inc = evt.qty || 1;
       else if (obj.type === 'dig' && evt.type === 'dig') inc = evt.count || 1;
+      else if (obj.type === 'chest' && evt.type === 'chest') inc = evt.count || 1;
       if (inc > 0 && prog.progress[idx] < obj.count) {
         prog.progress[idx] = Math.min(obj.count, prog.progress[idx] + inc);
         changed = true;
@@ -1094,7 +1124,12 @@ function completeQuest(state, questId) {
   const quest = QUEST_BY_ID[questId];
   if (!quest) return;
   delete state.quests.active[questId];
-  state.quests.completed.push(questId);
+  if (quest.repeatable) {
+    if (!state.quests.cooldowns) state.quests.cooldowns = {};
+    state.quests.cooldowns[questId] = state.time + (quest.cooldown || 180);
+  } else if (!state.quests.completed.includes(questId)) {
+    state.quests.completed.push(questId);
+  }
   state.stats.questsCompleted += 1;
   const mods = getMods(state);
   const gold = Math.round(quest.rewards.gold * (1 + mods.goldPct));
@@ -1367,9 +1402,69 @@ function rollRelic(state) {
   return RELIC_TABLE[0].id;
 }
 
+function openChest(state, node, def) {
+  const ns = state.world.nodes[node.id];
+  const zoneDef = ZONES[node.zoneId] || ZONES.crossroads;
+  const tier = def.tier || 'low';
+  const avgLevel = zoneDef.id === 'crossroads' ? 3 : Math.round((zoneDef.levelRange[0] + zoneDef.levelRange[1]) / 2);
+  const gained = [];
+  const give = (id, qty = 1) => {
+    const added = addItem(state, id, qty, { sellOverflow: true });
+    if (added > 0) gained.push({ id, qty: added });
+    return added;
+  };
+
+  const goldGain = Math.max(2, Math.round(avgLevel * (1.2 + rand(state) * 1.1) + 5));
+  state.gold += goldGain;
+  state.stats.goldEarned += goldGain;
+  fx(state, { type: 'float', targetKind: 'player', text: `+${goldGain}g`, color: '#fbbf24', size: 'small' });
+
+  if (tier === 'low') {
+    give('minorHealingPotion', 1);
+    if (rand(state) < 0.7) give('linenCloth', 2);
+    if (rand(state) < 0.4) give('roastedBoar', 1);
+  } else if (tier === 'mid') {
+    give(rand(state) < 0.5 ? 'healingPotion' : 'minorHealingPotion', 1);
+    if (rand(state) < 0.7) give('silkCloth', 2);
+    if (rand(state) < 0.4) give('grilledWolfSteak', 1);
+  } else {
+    give(rand(state) < 0.6 ? 'greaterHealingPotion' : 'healingPotion', 1);
+    if (rand(state) < 0.7) give('mageweaveCloth', 2);
+    if (rand(state) < 0.5) give('heartyStew', 1);
+  }
+  if (rand(state) < 0.3) give('emptyVial', 2);
+  if (rand(state) < 0.6) {
+    const gearId = rollGear(avgLevel + 2, () => rand(state), state.className);
+    const added = give(gearId, 1);
+    if (added > 0) log(state, `The chest contains: ${ITEMS[gearId].name}!`, 'loot');
+  }
+
+  state.stats.chestsOpened = (state.stats.chestsOpened || 0) + 1;
+  for (const g of gained) {
+    fx(state, { type: 'float', targetKind: 'player', text: `+${g.qty} ${ITEMS[g.id].name}`, color: '#fde68a', size: 'small' });
+  }
+  const contents = gained.map((g) => ITEMS[g.id]?.name).filter(Boolean).join(', ');
+  fx(state, { type: 'ring', x: node.x, z: node.z, radius: 2.4, school: 'holy' });
+  fx(state, { type: 'nodeHit', nodeId: node.id, color: def.accent, kind: 'chest' });
+  log(state, `You open the Treasure Chest: ${goldGain} gold${contents ? `, ${contents}` : ''}.`, 'loot');
+  questEvent(state, { type: 'chest', count: 1 });
+
+  if (def.charges > 0 && ns) {
+    ns.charges -= 1;
+    if (ns.charges <= 0) {
+      ns.respawnAt = state.time + def.respawn;
+      cancelAction(state);
+    }
+  }
+}
+
 function finishGather(state, node) {
   const def = NODE_TYPES[node.type];
   const ns = state.world.nodes[node.id];
+  if (def.kind === 'chest') {
+    openChest(state, node, def);
+    return;
+  }
   const skillLevel = getSkillLevel(state, def.skill);
   let gainedItems = [];
   let questItem = null;
@@ -1976,15 +2071,34 @@ export function dealDamageToMob(state, mob, amount, opts = {}) {
     mob.aggro = true;
     if (!getTargetMob(state)) state.targetId = mobId;
   }
-  mob.hp = Math.max(0, mob.hp - amount);
-  state.stats.damageDealt += amount;
+  let incoming = amount;
+  if (mob.shield > 0) {
+    const absorbed = Math.min(mob.shield, incoming);
+    mob.shield -= absorbed;
+    incoming -= absorbed;
+    fx(state, {
+      type: 'float',
+      targetKind: 'mob',
+      targetId: mobId,
+      text: `-${Math.round(absorbed)} shield`,
+      color: '#7dd3fc',
+      size: 'small',
+    });
+    if (mob.shield <= 0.001) mob.shield = 0;
+    if (incoming <= 0) {
+      if (!opts.dot) fx(state, { type: 'impact', targetKind: 'mob', targetId: mobId, school: opts.school || 'physical' });
+      return 0;
+    }
+  }
+  mob.hp = Math.max(0, mob.hp - incoming);
+  state.stats.damageDealt += incoming;
   const school = opts.school || 'physical';
   const color = opts.crit ? '#ffd166' : opts.from === 'pet' || opts.from === 'tempPet' ? '#c4b5fd' : SCHOOL_COLORS[school] || '#fff';
   fx(state, {
     type: 'float',
     targetKind: 'mob',
     targetId: mobId,
-    text: String(amount),
+    text: String(Math.round(incoming)),
     color,
     size: opts.crit ? 'crit' : 'normal',
   });
@@ -2013,7 +2127,7 @@ export function dealDamageToMob(state, mob, amount, opts = {}) {
   if (mob.hp <= 0) {
     killMob(state, mob, mobId, def, opts);
   }
-  return Math.min(prevHp, amount);
+  return Math.min(prevHp, Math.round(incoming));
 }
 
 function killMob(state, mob, mobId, def, opts) {
@@ -2023,6 +2137,9 @@ function killMob(state, mob, mobId, def, opts) {
   mob.dots = [];
   mob.debuffs = [];
   mob.enraged = false;
+  mob.shield = 0;
+  mob.frenzyTimer = 0;
+  mob.specialTimer = 4;
   const spawn = MB_SPAWN(mobId);
   const boss = !!spawn?.boss;
   const elite = !!def?.elite;
@@ -2059,6 +2176,12 @@ function killMob(state, mob, mobId, def, opts) {
     const qty = elite ? 3 : 1;
     addItem(state, cloth, qty, { sellOverflow: true });
     fx(state, { type: 'float', targetKind: 'player', text: `+${qty} ${ITEMS[cloth].name}`, color: '#fde68a', size: 'small' });
+  }
+  const meat = def?.meat || null;
+  if (meat && rand(state) < (elite ? 1 : 0.72)) {
+    const qty = elite ? 2 : 1;
+    const added = addItem(state, meat, qty, { sellOverflow: true });
+    if (added > 0) fx(state, { type: 'float', targetKind: 'player', text: `+${qty} ${ITEMS[meat].name}`, color: '#fde68a', size: 'small' });
   }
 
   // Gear drops
@@ -2180,6 +2303,9 @@ function updateMobs(state, dt, stats) {
         mob.debuffs = [];
         mob.enraged = false;
         mob.attackTimer = 0;
+        mob.shield = 0;
+        mob.frenzyTimer = 0;
+        mob.specialTimer = 4;
         fx(state, { type: 'respawn', mobId: id, x: spawn.x, z: spawn.z, color: def.color });
       }
       continue;
@@ -2189,6 +2315,9 @@ function updateMobs(state, dt, stats) {
     if (!mob.alive) continue;
 
     if (!mob.aggro) continue;
+
+    if (mob.frenzyTimer > 0) mob.frenzyTimer = Math.max(0, mob.frenzyTimer - dt);
+    if ((mob.specialTimer ?? 0) > 0) mob.specialTimer = Math.max(0, mob.specialTimer - dt);
 
     if (state.dead) {
       resetMob(state, mob, spawn);
@@ -2249,27 +2378,27 @@ function resetMob(state, mob, spawn) {
   mob.debuffs = [];
   mob.enraged = false;
   mob.attackTimer = 0;
+  mob.shield = 0;
+  mob.frenzyTimer = 0;
+  mob.specialTimer = 4;
   mob.x = spawn.x;
   mob.z = spawn.z;
   mob.facing = spawn.rot || 0;
 }
 
-function mobAttack(state, mob, def, stats, mobId) {
-  if (state.dead) return;
-  const now = state.time;
-  // Dodge
+function hitPlayer(state, raw, stats, def, opts = {}) {
+  if (state.dead) return null;
   if (rand(state) < stats.mods.dodge) {
     fx(state, { type: 'float', targetKind: 'player', text: 'Dodge', color: '#7dd3fc', size: 'small' });
-    return;
+    return null;
   }
-  let raw = mobHitDamage(def) * (mob.enraged ? 1.3 : 1) * (0.9 + rand(state) * 0.2);
-  const crit = rand(state) < 0.05;
-  if (crit) raw *= 1.5;
-  const reduction = stats.armorReduction;
-  let finalDmg = raw * (1 - reduction) * (1 + (stats.mods.dmgTakenPct || 0));
+  const crit = opts.crit ?? rand(state) < 0.05;
+  let dmg = raw * (crit ? 1.5 : 1);
+  const reduction = stats.armorReduction * (opts.armorFactor ?? 1);
+  let finalDmg = dmg * (1 - reduction) * (1 + (stats.mods.dmgTakenPct || 0));
   finalDmg = Math.max(1, Math.round(finalDmg));
 
-  // Shields absorb first.
+  // Player shields absorb first.
   let depletedShield = false;
   for (const buff of state.buffs) {
     if (buff.shield > 0 && finalDmg > 0) {
@@ -2284,14 +2413,88 @@ function mobAttack(state, mob, def, stats, mobId) {
 
   if (finalDmg > 0) {
     state.hp = Math.max(0, state.hp - finalDmg);
-    fx(state, { type: 'float', targetKind: 'player', text: `-${finalDmg}`, color: crit ? '#fca5a5' : '#f87171', size: crit ? 'crit' : 'normal' });
+    fx(state, {
+      type: 'float',
+      targetKind: 'player',
+      text: `-${finalDmg}`,
+      color: crit ? '#fca5a5' : '#f87171',
+      size: crit ? 'crit' : 'normal',
+    });
   }
-  fx(state, { type: 'mobAttack', mobId, ranged: false, crit });
-  fx(state, { type: 'hurt' });
-  addSkillXp(state, 'defense', 1 + def.level * 0.12, { showText: false });
-  void now;
-
+  addSkillXp(state, 'defense', 1 + (def?.level || 1) * 0.12, { showText: false });
   if (state.hp <= 0) die(state);
+  return finalDmg;
+}
+
+function mobAttack(state, mob, def, stats, mobId) {
+  if (state.dead) return;
+  const special = def.special;
+  if (special && (mob.specialTimer ?? 0) <= 0) {
+    mob.specialTimer = special.cooldown || 12;
+    performMobSpecial(state, mob, def, stats, mobId, special);
+    return;
+  }
+  const raw = mobHitDamage(def) * (mob.enraged ? 1.3 : 1) * (mob.frenzyTimer > 0 ? 1.35 : 1) * (0.9 + rand(state) * 0.2);
+  const crit = rand(state) < 0.05;
+  const result = hitPlayer(state, raw, stats, def, { crit, armorFactor: 1 });
+  if (result !== null) {
+    fx(state, { type: 'mobAttack', mobId, ranged: false, crit });
+    fx(state, { type: 'hurt' });
+  }
+}
+
+function performMobSpecial(state, mob, def, stats, mobId, special) {
+  if (state.dead || !mob.alive) return;
+  const kind = special.type;
+  if (kind === 'frenzy') {
+    mob.frenzyTimer = special.duration || 6;
+    fx(state, { type: 'ring', x: mob.x, z: mob.z, radius: 2.8, school: 'fire' });
+    fx(state, { type: 'float', targetKind: 'mob', targetId: mobId, text: 'Frenzy!', color: '#fbbf24', size: 'small' });
+    log(state, `${def.name} flies into a frenzy!`, 'combat');
+    return;
+  }
+  if (kind === 'heal') {
+    const amount = Math.round(mob.maxHp * (special.pct || 0.12));
+    const before = mob.hp;
+    mob.hp = Math.min(mob.maxHp, mob.hp + amount);
+    const healed = Math.round(mob.hp - before);
+    fx(state, { type: 'heal', targetKind: 'mob', targetId: mobId, school: 'nature' });
+    if (healed > 0) {
+      fx(state, { type: 'float', targetKind: 'mob', targetId: mobId, text: `+${healed}`, color: '#4ade80', size: 'small' });
+      log(state, `${def.name} heals itself for ${healed}.`, 'combat');
+    }
+    return;
+  }
+  if (kind === 'shield') {
+    const shield = Math.round(mob.maxHp * (special.pct || 0.15));
+    mob.shield = Math.max(mob.shield || 0, shield);
+    fx(state, { type: 'ring', x: mob.x, z: mob.z, radius: 2.6, school: 'arcane' });
+    fx(state, { type: 'float', targetKind: 'mob', targetId: mobId, text: 'Shield!', color: '#7dd3fc', size: 'small' });
+    log(state, `${def.name} shields itself!`, 'combat');
+    return;
+  }
+  if (kind === 'bolt') {
+    const raw = mobHitDamage(def) * (special.power || 1.35) * (mob.enraged ? 1.3 : 1) * (0.9 + rand(state) * 0.2);
+    const school = special.school || 'shadow';
+    fx(state, { type: 'projectile', from: 'mob', fromId: mobId, toKind: 'player', school });
+    fx(state, { type: 'float', targetKind: 'mob', targetId: mobId, text: special.name || 'Spell!', color: SCHOOL_COLORS[school] || '#c084fc', size: 'small' });
+    const crit = rand(state) < 0.05;
+    const result = hitPlayer(state, raw, stats, def, { crit, armorFactor: 0.35 });
+    if (result !== null) fx(state, { type: 'hurt' });
+    log(state, `${def.name} casts ${special.name || 'a spell'}!`, 'combat');
+    return;
+  }
+  if (kind === 'slam') {
+    const raw =
+      mobHitDamage(def) * (special.power || 1.7) * (mob.enraged ? 1.3 : 1) * (mob.frenzyTimer > 0 ? 1.35 : 1) * (0.9 + rand(state) * 0.2);
+    fx(state, { type: 'ring', x: mob.x, z: mob.z, radius: 4, school: 'physical' });
+    fx(state, { type: 'float', targetKind: 'mob', targetId: mobId, text: special.name || 'Slam!', color: '#fca5a5', size: 'small' });
+    const crit = rand(state) < 0.08;
+    const result = hitPlayer(state, raw, stats, def, { crit, armorFactor: 1 });
+    if (result !== null) fx(state, { type: 'hurt' });
+    log(state, `${def.name} slams you for a heavy blow!`, 'combat');
+    return;
+  }
 }
 
 function die(state) {
@@ -2666,6 +2869,7 @@ export function deserializeGame(input) {
     damageDealt: 0,
     skinned: 0,
     dug: 0,
+    chestsOpened: 0,
     ...(data.stats || {}),
   };
   const savedSettings = data.settings || {};
@@ -2677,7 +2881,7 @@ export function deserializeGame(input) {
     keybinds: normalizeKeybinds(savedSettings.keybinds),
     barPosition: normalizeBarPosition(savedSettings.barPosition),
   };
-  state.quests = { active: {}, completed: [], ...(data.quests || {}) };
+  state.quests = { active: {}, completed: [], cooldowns: {}, ...(data.quests || {}) };
   state.skills = { ...Object.fromEntries(SKILL_IDS.map((id) => [id, 0])), ...(data.skills || {}) };
   state.equipment = { ...Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])), ...(data.equipment || {}) };
   state.uidCounter = data.uidCounter || 1;

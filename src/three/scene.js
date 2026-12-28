@@ -50,6 +50,8 @@ const BIOME_PALETTE = {
   darkforest: [0x2f5d46, 0x3a6e55, 0x274c3e],
   desert: [0xd8b46a, 0xc99a52, 0xe2c07c],
   snow: [0xe8f2ff, 0xd3e2f4, 0xbad0e6],
+  farmland: [0xc9a34a, 0xb88f3e, 0xd8b45f],
+  duskwood: [0x3b3a55, 0x46436a, 0x2f2e45],
 };
 
 const SHORE_COLOR = new THREE.Color(0xb8a47c);
@@ -57,6 +59,8 @@ const DEEP_COLOR = new THREE.Color(0x3e5a63);
 const DIRT_COLOR = new THREE.Color(0x9b8a6a);
 const SNOW_DIRT = new THREE.Color(0xbcc9d8);
 const SNOW_CAP = new THREE.Color(0xffffff);
+const FARM_DIRT = new THREE.Color(0xb39455);
+const DUSK_DIRT = new THREE.Color(0x4c4658);
 
 const V = new THREE.Vector3();
 const C = new THREE.Color();
@@ -79,7 +83,8 @@ function terrainColorAt(x, z, h, out) {
     const d = Math.hypot(x - pad.x, z - pad.z);
     if (d < pad.r * 0.78) {
       const blend = smoothstep(pad.r * 0.78, pad.r * 0.3, d);
-      out.lerp(pad.zoneId === 'icecrown' ? SNOW_DIRT : DIRT_COLOR, blend * 0.82);
+      const dirt = pad.zoneId === 'icecrown' ? SNOW_DIRT : pad.zoneId === 'duskwood' ? DUSK_DIRT : pad.zoneId === 'westfall' ? FARM_DIRT : DIRT_COLOR;
+      out.lerp(dirt, blend * 0.82);
     }
   }
   if (biome === 'snow' && h > 13) out.lerp(SNOW_CAP, 0.55);
@@ -410,7 +415,9 @@ export class WorldRenderer {
       const ringDist = pad.r * 0.86;
       const roofColors = {
         elwynn: 0x7a3f2e,
+        westfall: 0x9a3f2e,
         durotar: 0x8a3a26,
+        duskwood: 0x35304a,
         ashenvale: 0x2f4f5f,
         tanaris: 0x9a6a2e,
         icecrown: 0x4a5f7a,
@@ -418,7 +425,9 @@ export class WorldRenderer {
       };
       const wallColors = {
         elwynn: 0xd8c9a0,
+        westfall: 0xd9c08a,
         durotar: 0xc9a07a,
+        duskwood: 0x7a7488,
         ashenvale: 0x9fb0a8,
         tanaris: 0xd9c08a,
         icecrown: 0xc9d6e6,
@@ -467,12 +476,14 @@ export class WorldRenderer {
     const treeByZone = {
       crossroads: ['oak', 'maple', 'willow', 'oak'],
       elwynn: ['oak', 'oak', 'willow', 'oak'],
+      westfall: ['oak', 'maple', 'willow', 'oak'],
       durotar: ['oak', 'willow', 'oak', 'willow'],
+      duskwood: ['yew', 'maple', 'yew', 'magic'],
       ashenvale: ['maple', 'yew', 'maple', 'maple'],
       tanaris: ['yew', 'yew', 'magic', 'yew'],
       icecrown: ['frostbark', 'frostbark', 'magic', 'frostbark'],
     };
-    const glowColor = { crossroads: '#ffd66b', elwynn: '#a7f3d0', durotar: '#fdba74', ashenvale: '#5eead4', tanaris: '#fde68a', icecrown: '#bae6fd' };
+    const glowColor = { crossroads: '#ffd66b', elwynn: '#a7f3d0', westfall: '#ffe08a', durotar: '#fdba74', duskwood: '#c4b5fd', ashenvale: '#5eead4', tanaris: '#fde68a', icecrown: '#bae6fd' };
 
     for (const pad of HUB_PADS) {
       const zoneId = pad.zoneId;
@@ -761,7 +772,8 @@ export class WorldRenderer {
     // NPCs
     for (const entry of this.npcObjs) {
       const p = entry.group.position;
-      consider('npc', entry.npc.id, p.x, p.y + 1.2, p.z, 1.05, 0.16, 60);
+      const isBoard = entry.npc.role === 'board';
+      consider('npc', entry.npc.id, p.x, p.y + 1.2, p.z, isBoard ? 1.6 : 1.05, 0.16, 60);
     }
     // Stations
     for (const entry of this.stationObjs) {
@@ -789,6 +801,9 @@ export class WorldRenderer {
       } else if (def.kind === 'dig') {
         yOff = 0.45 * sc;
         rad = 1.05;
+      } else if (def.kind === 'chest') {
+        yOff = 0.65 * sc;
+        rad = 1.0 * sc;
       }
       consider('node', id, p.x, p.y + yOff, p.z, rad, 0, 70);
     }
@@ -848,7 +863,7 @@ export class WorldRenderer {
       const entry = this.npcObjs.find((e) => e.npc.id === id);
       if (!entry) return null;
       const n = entry.npc;
-      return { x: n.x, y: heightAt(n.x, n.z) + 1.45, z: n.z };
+      return { x: n.x, y: heightAt(n.x, n.z) + (n.role === 'board' ? 1.7 : 1.45), z: n.z };
     }
     if (kind === 'station') {
       const entry = this.stationObjs.find((e) => e.station.id === id);
@@ -871,7 +886,7 @@ export class WorldRenderer {
       const e = this.nodeObjs.get(id);
       if (!e || !e.group.visible) return null;
       const p = e.group.position;
-      const baseH = e.def.kind === 'tree' ? 1.9 : e.def.kind === 'ore' ? 0.8 : e.def.kind === 'herb' ? 0.6 : e.def.kind === 'dig' ? 0.5 : 0.14;
+      const baseH = e.def.kind === 'tree' ? 1.9 : e.def.kind === 'ore' ? 0.8 : e.def.kind === 'herb' ? 0.6 : e.def.kind === 'dig' ? 0.5 : e.def.kind === 'chest' ? 0.7 : 0.14;
       return { x: p.x, y: p.y + baseH * (e.baseScale || 1), z: p.z };
     }
     if (kind === 'npc') {
@@ -1068,6 +1083,10 @@ export class WorldRenderer {
       if (pg?.group) {
         from = { x: pg.group.position.x, y: pg.group.position.y + 1.0, z: pg.group.position.z };
       }
+    }
+    if (e.from === 'mob' && e.fromId) {
+      const mp = this.entityPos(state, 'mob', e.fromId);
+      if (mp) from = { x: mp.x, y: mp.y + 0.3, z: mp.z };
     }
     if (!from) {
       const p = state.position;
@@ -1511,6 +1530,10 @@ export class WorldRenderer {
         group.position.y = 0.03 + Math.sin(now * 1.8 + phase) * 0.02;
       } else if (def.kind === 'tree') {
         group.rotation.z = Math.sin(now * 0.9 + phase) * 0.012;
+      } else if (def.kind === 'chest' && group.userData.sparkle) {
+        const halo = group.userData.sparkle;
+        halo.rotation.z = now * 0.9 + phase;
+        halo.position.y = 1.42 + Math.sin(now * 2.6 + phase) * 0.09;
       }
       group.scale.setScalar(baseScale);
     }

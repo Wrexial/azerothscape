@@ -585,6 +585,9 @@ export function createMobModel(def) {
     case 'undead':
       buildUndead(body, def);
       break;
+    case 'golem':
+      buildGolem(body, def);
+      break;
     default:
       buildHumanoidMob(body, def);
       break;
@@ -970,6 +973,52 @@ function buildSkeleton(body, def) {
   }
 }
 
+function buildGolem(body, def) {
+  const c = def.color ?? 0xb9a05a;
+  const acc = def.accent ?? 0xf59e0b;
+  const straw = M(c);
+  const metal = M(new THREE.Color(c).multiplyScalar(0.62).getHex(), { roughness: 0.7, metalness: 0.25 });
+  const dark = M(0x3a3340);
+  const glow = M(acc, em(acc, 1.0));
+  // Stompy legs
+  for (const x of [-0.36, 0.36]) {
+    box(body, 0.34, 0.7, 0.42, metal, x, 0.38, 0);
+    box(body, 0.48, 0.22, 0.58, dark, x, 0.11, 0.05);
+    box(body, 0.4, 0.12, 0.46, metal, x, 0.72, 0);
+  }
+  // Straw & metal torso
+  box(body, 1.08, 1.06, 0.78, straw, 0, 1.3, 0);
+  box(body, 1.18, 0.24, 0.86, metal, 0, 0.84, 0);
+  sph(body, 0.4, metal, 0, 1.36, 0.42, 1.0, 1.0, 0.35);
+  // Rotating chest gear
+  const gear = mesh(body, torusG(0.33, 0.075, 5, 12), metal, 0, 1.42, 0.5);
+  gear.rotation.z = 0.3;
+  for (let i = 0; i < 4; i += 1) {
+    const tooth = box(body, 0.14, 0.14, 0.1, metal, Math.cos(i * 1.57) * 0.33, 1.42 + Math.sin(i * 1.57) * 0.33, 0.5);
+    tooth.rotation.z = i * 1.57;
+  }
+  // Head
+  box(body, 0.5, 0.42, 0.44, metal, 0, 2.08, 0.02);
+  box(body, 0.13, 0.1, 0.05, glow, -0.13, 2.11, 0.25);
+  box(body, 0.13, 0.1, 0.05, glow, 0.13, 2.11, 0.25);
+  box(body, 0.34, 0.07, 0.06, dark, 0, 1.97, 0.25);
+  // Exhaust pipe
+  const pipe = cyl(body, 0.07, 0.09, 0.55, dark, 0.28, 2.46, -0.16);
+  pipe.rotation.z = -0.18;
+  box(body, 0.2, 0.1, 0.2, metal, 0.32, 2.74, -0.16);
+  // Heavy arms
+  for (const x of [-1, 1]) {
+    const arm = new THREE.Group();
+    arm.position.set(x * 0.74, 1.74, 0);
+    body.add(arm);
+    sph(body, 0.24, metal, x * 0.74, 1.74, 0);
+    box(arm, 0.3, 0.92, 0.32, metal, 0, -0.42, 0);
+    box(arm, 0.46, 0.34, 0.46, dark, 0, -0.98, 0.04);
+    const spike = cone(arm, 0.12, 0.34, glow, 0, -1.28, 0.04);
+    spike.rotation.x = Math.PI;
+  }
+}
+
 function buildUndead(body, def) {
   const c = def.color ?? 0x8aa4b8;
   const acc = def.accent ?? 0x7df9ff;
@@ -1017,6 +1066,40 @@ function buildUndead(body, def) {
 
 export function createNpcModel(npc) {
   const meta = NPC_ROLE_META[npc.role] || NPC_ROLE_META.quest;
+  if (npc.role === 'board') {
+    const g = new THREE.Group();
+    const wood = M(0x5f4630);
+    const woodLight = M(0x8a6a42);
+    const paper = M(0xf2e6c2, em(0xf2e6c2, 0.12));
+    const ink = M(0x3a2a20);
+    box(g, 0.16, 2.1, 0.16, wood, -0.95, 1.05, 0);
+    box(g, 0.16, 2.1, 0.16, wood, 0.95, 1.05, 0);
+    box(g, 2.25, 1.2, 0.14, woodLight, 0, 1.75, 0);
+    box(g, 2.36, 0.14, 0.2, wood, 0, 2.42, 0);
+    for (const [x, y, r] of [
+      [-0.62, 1.95, -0.08],
+      [-0.05, 1.85, 0.05],
+      [0.55, 1.98, 0.1],
+      [0.35, 1.55, -0.05],
+      [-0.5, 1.55, 0.04],
+    ]) {
+      const sheet = box(g, 0.42, 0.5, 0.04, paper, x, y, 0.09);
+      sheet.rotation.z = r;
+      const line1 = box(g, 0.26, 0.04, 0.02, ink, x, y + 0.1, 0.12);
+      line1.rotation.z = r;
+      const line2 = box(g, 0.2, 0.04, 0.02, ink, x, y - 0.02, 0.12);
+      line2.rotation.z = r;
+    }
+    const emblem = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.16, 0),
+      new THREE.MeshStandardMaterial({ color: meta.color, emissive: meta.color, emissiveIntensity: 0.9, flatShading: true }),
+    );
+    emblem.position.set(0, 3.08, 0);
+    g.add(emblem);
+    g.userData.emblem = emblem;
+    tagAll(g);
+    return g;
+  }
   const roleColors = {
     quest: { robe: 0xd9b45a, trim: 0xfef3c7, hood: false, helm: false },
     vendor: { robe: 0x4f8f5a, trim: 0xd9f99d, hood: false, helm: false },
@@ -1254,6 +1337,27 @@ export function createNodeModel(node) {
       leaf.rotation.z = 0.35;
     }
     sph(body, 0.14, flowerMat, 0, 0.9, 0, 1, 0.9, 1);
+  } else if (def.kind === 'chest') {
+    const wood = M(0x7a4f28, { roughness: 0.85 });
+    const woodDark = M(0x5a3a1e, { roughness: 0.85 });
+    const gold = M(0xd9b45a, { metalness: 0.45, roughness: 0.4 });
+    const glowColor = new THREE.Color(def.accent).getHex();
+    const dark = M(0x2a1c12);
+    box(body, 1.3, 0.7, 0.85, wood, 0, 0.42, 0);
+    box(body, 1.34, 0.16, 0.89, gold, 0, 0.8, 0);
+    const lid = mesh(body, cylG(0.42, 0.42, 1.3, 10), woodDark, 0, 0.92, 0);
+    lid.rotation.z = Math.PI / 2;
+    lid.scale.set(1, 1, 0.92);
+    for (const x of [-0.4, 0.4]) {
+      box(body, 0.14, 0.98, 0.92, gold, x, 0.9, 0);
+    }
+    box(body, 0.17, 0.24, 0.08, gold, 0, 0.6, 0.45);
+    sph(body, 0.06, dark, 0, 0.58, 0.51);
+    // little sparkle hovering above the lock
+    sph(body, 0.11, M(glowColor, em(glowColor, 1.5)), 0.46, 1.42, 0.18);
+    const halo = mesh(body, torusG(0.24, 0.03, 5, 14), M(glowColor, em(glowColor, 0.8)), 0.46, 1.42, 0.18);
+    halo.rotation.x = Math.PI / 2;
+    g.userData.sparkle = halo;
   } else if (def.kind === 'dig') {
     const mound = M(0xc2a36a, { roughness: 1 });
     const stone = M(0xa8987a, { roughness: 1 });

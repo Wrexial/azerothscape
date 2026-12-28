@@ -215,7 +215,7 @@ export default function App() {
         const npc = NPC_BY_ID[id];
         if (!npc) return;
         playSound('click');
-        if (npc.role === 'quest') setModal({ type: 'npc', data: id });
+        if (npc.role === 'quest' || npc.role === 'board') setModal({ type: 'npc', data: id });
         else if (npc.role === 'vendor') setModal({ type: 'vendor' });
         else if (npc.role === 'banker') setModal({ type: 'bank' });
         else if (npc.role === 'flight') setModal({ type: 'map' });

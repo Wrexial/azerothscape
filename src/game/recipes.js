@@ -180,6 +180,58 @@ for (const t of FISH_TIERS) {
   });
 }
 
+// Meat cooking (low/mid level)
+const MEAT_RECIPES = [
+  {
+    id: 'cook_roastedBoar',
+    name: 'Roast Boar',
+    icon: '🍖',
+    levelReq: 1,
+    xp: 18,
+    inputs: [{ item: 'rawBoarMeat', qty: 1 }],
+    output: { item: 'roastedBoar', qty: 1 },
+    desc: 'Roasts Raw Boar Meat into Roasted Boar (restores 22% health).',
+  },
+  {
+    id: 'cook_grilledWolfSteak',
+    name: 'Grill Wolf Steak',
+    icon: '🍖',
+    levelReq: 10,
+    xp: 28,
+    inputs: [{ item: 'rawWolfMeat', qty: 1 }],
+    output: { item: 'grilledWolfSteak', qty: 1 },
+    desc: 'Grills Raw Wolf Meat into a Grilled Wolf Steak (restores 26% health).',
+  },
+  {
+    id: 'cook_heartyStew',
+    name: 'Brew Hearty Stew',
+    icon: '🍲',
+    levelReq: 15,
+    xp: 40,
+    inputs: [
+      { item: 'rawBoarMeat', qty: 2 },
+      { item: 'peacebloom', qty: 1 },
+    ],
+    output: { item: 'heartyStew', qty: 1 },
+    desc: 'A warming stew: restores 30% health and grants +5% damage for 60 seconds.',
+  },
+];
+for (const r of MEAT_RECIPES) {
+  addRecipe({
+    id: r.id,
+    profession: 'cooking',
+    category: 'Food',
+    station: 'fire',
+    name: r.name,
+    icon: r.icon,
+    levelReq: r.levelReq,
+    xp: r.xp,
+    inputs: r.inputs,
+    output: r.output,
+    desc: r.desc,
+  });
+}
+
 // Alchemy
 const ALCHEMY = [
   {

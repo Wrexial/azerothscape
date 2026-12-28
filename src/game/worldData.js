@@ -45,6 +45,34 @@ export const ZONES = {
     sky: '#e0a070',
     fog: '#e6b58e',
   },
+  westfall: {
+    id: 'westfall',
+    name: 'Westfall',
+    hubName: 'Sentinel Hill',
+    biome: 'farmland',
+    levelRange: [6, 16],
+    center: { x: 0, z: 120 },
+    radius: 72,
+    hubScale: 1,
+    desc: 'Golden wheat fields and windswept farms stalked by Defias bandits, runaway harvest golems and murlocs from the shore.',
+    accent: '#d9a441',
+    sky: '#8fc0e8',
+    fog: '#e6d6aa',
+  },
+  duskwood: {
+    id: 'duskwood',
+    name: 'Duskwood',
+    hubName: 'Darkshire',
+    biome: 'duskwood',
+    levelRange: [16, 28],
+    center: { x: 0, z: -86 },
+    radius: 64,
+    hubScale: 1,
+    desc: 'A haunted twilight woodland of worgen, giant spiders and restless dead beneath a violet fog. Darkshire clings on at its heart.',
+    accent: '#6b5f9e',
+    sky: '#2e3048',
+    fog: '#4a4b6a',
+  },
   ashenvale: {
     id: 'ashenvale',
     name: 'Ashenvale Glade',
@@ -102,6 +130,8 @@ export const LAKE_DEFS = [
   { id: 'lake_ashenvale', zoneId: 'ashenvale', dx: 38, dz: -30, radius: 16, fishNode: 'fish_salmon' },
   { id: 'lake_tanaris', zoneId: 'tanaris', dx: 40, dz: 30, radius: 15, fishNode: 'fish_redgill' },
   { id: 'lake_icecrown', zoneId: 'icecrown', dx: -38, dz: -24, radius: 14, fishNode: 'fish_frostfin' },
+  { id: 'lake_westfall', zoneId: 'westfall', dx: 42, dz: 28, radius: 15, fishNode: 'fish_trout' },
+  { id: 'lake_duskwood', zoneId: 'duskwood', dx: 32, dz: -22, radius: 11, fishNode: 'fish_salmon' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -136,6 +166,10 @@ export const NODE_TYPES = {
   fish_frostfin: { name: 'Fishing Spot (Frostfin)', kind: 'fish', skill: 'fishing', icon: '🎣', levelReq: 55, xp: 105, item: 'rawFrostfin', qty: 1, charges: 0, respawn: 0, color: '#7dd3fc', accent: '#f0f9ff' },
 
   dig_relic: { name: 'Dig Site', kind: 'dig', skill: 'archaeology', icon: '🏺', levelReq: 1, xp: 30, item: null, qty: 1, charges: 3, respawn: 26, color: '#d9b05f', accent: '#fde68a' },
+
+  chest_low: { name: 'Treasure Chest', kind: 'chest', skill: 'archaeology', icon: '📦', levelReq: 1, xp: 0, item: null, qty: 1, charges: 1, respawn: 70, color: '#d9a441', accent: '#fde68a', tier: 'low' },
+  chest_mid: { name: 'Treasure Chest', kind: 'chest', skill: 'archaeology', icon: '📦', levelReq: 1, xp: 0, item: null, qty: 1, charges: 1, respawn: 90, color: '#7dd3fc', accent: '#fef08a', tier: 'mid' },
+  chest_high: { name: 'Treasure Chest', kind: 'chest', skill: 'archaeology', icon: '📦', levelReq: 1, xp: 0, item: null, qty: 1, charges: 1, respawn: 110, color: '#c084fc', accent: '#fde68a', tier: 'high' },
 };
 
 /** Where node clusters spawn. Distances are from the zone hub center. */
@@ -179,6 +213,30 @@ export const NODE_PLACEMENTS = [
   { zone: 'icecrown', type: 'ore_runite', count: 6 },
   { zone: 'icecrown', type: 'herb_icecap', count: 8 },
   { zone: 'icecrown', type: 'herb_sungrass', count: 5 },
+
+  { zone: 'crossroads', type: 'chest_low', count: 3, min: 44, max: 56 },
+
+  { zone: 'elwynn', type: 'chest_low', count: 4 },
+  { zone: 'durotar', type: 'chest_mid', count: 4 },
+  { zone: 'ashenvale', type: 'chest_mid', count: 4 },
+  { zone: 'tanaris', type: 'chest_high', count: 4 },
+  { zone: 'icecrown', type: 'chest_high', count: 4 },
+
+  { zone: 'westfall', type: 'tree_oak', count: 13 },
+  { zone: 'westfall', type: 'tree_willow', count: 8 },
+  { zone: 'westfall', type: 'ore_copper', count: 9 },
+  { zone: 'westfall', type: 'ore_tin', count: 6 },
+  { zone: 'westfall', type: 'herb_peacebloom', count: 9 },
+  { zone: 'westfall', type: 'herb_silverleaf', count: 7 },
+  { zone: 'westfall', type: 'chest_low', count: 5 },
+
+  { zone: 'duskwood', type: 'tree_maple', count: 12 },
+  { zone: 'duskwood', type: 'tree_yew', count: 6 },
+  { zone: 'duskwood', type: 'ore_iron', count: 7 },
+  { zone: 'duskwood', type: 'ore_tin', count: 5 },
+  { zone: 'duskwood', type: 'herb_mageroyal', count: 7 },
+  { zone: 'duskwood', type: 'herb_silverleaf', count: 6 },
+  { zone: 'duskwood', type: 'chest_mid', count: 5 },
 ];
 
 // ---------------------------------------------------------------------------
@@ -189,6 +247,8 @@ export const MOB_TYPES = {
   // Elwynn Vale
   boar: {
     id: 'boar',
+    special: {"type": "frenzy", "cooldown": 16},
+    meat: 'rawBoarMeat',
     name: 'Wild Boar',
     level: 1,
     zone: 'elwynn',
@@ -201,6 +261,8 @@ export const MOB_TYPES = {
   },
   forestWolf: {
     id: 'forestWolf',
+    special: {"type": "frenzy", "cooldown": 13},
+    meat: 'rawWolfMeat',
     name: 'Forest Wolf',
     level: 3,
     zone: 'elwynn',
@@ -213,6 +275,7 @@ export const MOB_TYPES = {
   },
   koboldGeomancer: {
     id: 'koboldGeomancer',
+    special: {"type": "bolt", "cooldown": 11, "power": 1.3, "school": "nature", "name": "Earth Bolt"},
     name: 'Kobold Geomancer',
     level: 5,
     zone: 'elwynn',
@@ -225,6 +288,7 @@ export const MOB_TYPES = {
   },
   hogger: {
     id: 'hogger',
+    special: {"type": "slam", "cooldown": 10, "power": 1.75},
     name: 'Hogger',
     level: 10,
     zone: 'elwynn',
@@ -240,6 +304,7 @@ export const MOB_TYPES = {
   // Durotar Wastes
   durotarScorpion: {
     id: 'durotarScorpion',
+    special: {"type": "frenzy", "cooldown": 14},
     name: 'Durotar Scorpid',
     level: 9,
     zone: 'durotar',
@@ -252,6 +317,7 @@ export const MOB_TYPES = {
   },
   kolkarCentaur: {
     id: 'kolkarCentaur',
+    special: {"type": "slam", "cooldown": 12, "power": 1.55},
     name: 'Kolkar Centaur',
     level: 12,
     zone: 'durotar',
@@ -264,6 +330,7 @@ export const MOB_TYPES = {
   },
   quilboarThornweaver: {
     id: 'quilboarThornweaver',
+    special: {"type": "shield", "cooldown": 15, "pct": 0.16},
     name: 'Quilboar Thornweaver',
     level: 15,
     zone: 'durotar',
@@ -276,6 +343,7 @@ export const MOB_TYPES = {
   },
   jinZakk: {
     id: 'jinZakk',
+    special: {"type": "bolt", "cooldown": 9, "power": 1.5, "school": "shadow", "name": "Hex Bolt"},
     name: "Jin'Zakk the Hexer",
     level: 20,
     zone: 'durotar',
@@ -291,6 +359,7 @@ export const MOB_TYPES = {
   // Ashenvale Glade
   furbolgShaman: {
     id: 'furbolgShaman',
+    special: {"type": "heal", "cooldown": 12, "pct": 0.14},
     name: 'Furbolg Shaman',
     level: 20,
     zone: 'ashenvale',
@@ -303,6 +372,7 @@ export const MOB_TYPES = {
   },
   satyrHellcaller: {
     id: 'satyrHellcaller',
+    special: {"type": "bolt", "cooldown": 10, "power": 1.45, "school": "fire", "name": "Hellfire Bolt"},
     name: 'Satyr Hellcaller',
     level: 24,
     zone: 'ashenvale',
@@ -315,6 +385,7 @@ export const MOB_TYPES = {
   },
   ashenvaleSpider: {
     id: 'ashenvaleSpider',
+    special: {"type": "frenzy", "cooldown": 13},
     name: 'Ashenvale Spider',
     level: 27,
     zone: 'ashenvale',
@@ -327,6 +398,7 @@ export const MOB_TYPES = {
   },
   shadeOfXavius: {
     id: 'shadeOfXavius',
+    special: {"type": "bolt", "cooldown": 9, "power": 1.55, "school": "shadow", "name": "Shadow Bolt"},
     name: 'Shade of Xavius',
     level: 32,
     zone: 'ashenvale',
@@ -342,6 +414,7 @@ export const MOB_TYPES = {
   // Tanaris Dunes
   sandfangOgre: {
     id: 'sandfangOgre',
+    special: {"type": "slam", "cooldown": 12, "power": 1.7},
     name: 'Sandfang Ogre',
     level: 34,
     zone: 'tanaris',
@@ -354,6 +427,7 @@ export const MOB_TYPES = {
   },
   duneBasilisk: {
     id: 'duneBasilisk',
+    special: {"type": "bolt", "cooldown": 12, "power": 1.25, "school": "nature", "name": "Petrifying Gaze"},
     name: 'Dune Basilisk',
     level: 38,
     zone: 'tanaris',
@@ -366,6 +440,7 @@ export const MOB_TYPES = {
   },
   silithidRavager: {
     id: 'silithidRavager',
+    special: {"type": "frenzy", "cooldown": 12},
     name: 'Silithid Ravager',
     level: 42,
     zone: 'tanaris',
@@ -378,6 +453,7 @@ export const MOB_TYPES = {
   },
   oggrakTheSandbreaker: {
     id: 'oggrakTheSandbreaker',
+    special: {"type": "slam", "cooldown": 9, "power": 1.9},
     name: 'Oggrak the Sandbreaker',
     level: 46,
     zone: 'tanaris',
@@ -393,6 +469,7 @@ export const MOB_TYPES = {
   // Icecrown Peaks
   iceGhoul: {
     id: 'iceGhoul',
+    special: {"type": "frenzy", "cooldown": 12},
     name: 'Ice Ghoul',
     level: 48,
     zone: 'icecrown',
@@ -405,6 +482,7 @@ export const MOB_TYPES = {
   },
   frostSkeleton: {
     id: 'frostSkeleton',
+    special: {"type": "bolt", "cooldown": 11, "power": 1.35, "school": "frost", "name": "Frostbolt"},
     name: 'Frost Skeleton',
     level: 52,
     zone: 'icecrown',
@@ -417,6 +495,8 @@ export const MOB_TYPES = {
   },
   frostSaber: {
     id: 'frostSaber',
+    special: {"type": "frenzy", "cooldown": 12},
+    meat: 'rawWolfMeat',
     name: 'Frost Saber',
     level: 56,
     zone: 'icecrown',
@@ -429,6 +509,7 @@ export const MOB_TYPES = {
   },
   echoOfKelthuzad: {
     id: 'echoOfKelthuzad',
+    special: {"type": "bolt", "cooldown": 8, "power": 1.6, "school": "frost", "name": "Frost Blast"},
     name: "Echo of Kel'Thuzad",
     level: 60,
     zone: 'icecrown',
@@ -440,30 +521,172 @@ export const MOB_TYPES = {
     cloth: 'runeclothCloth',
     desc: 'The chilling echo of the Lich Lord’s most faithful servant. Final boss of Azerothscape.',
   },
+
+  gnollPillager: {
+    id: 'gnollPillager',
+    special: {"type": "slam", "cooldown": 13, "power": 1.45},
+    name: 'Riverpaw Pillager',
+    level: 7,
+    zone: 'elwynn',
+    archetype: 'humanoid',
+    color: 0xa8794a,
+    accent: 0x8a2f2f,
+    scale: 1.02,
+    cloth: 'linenCloth',
+    desc: 'A mangy riverpaw gnoll that robs travellers along the Elwynn road.',
+  },
+  razorbackBoar: {
+    id: 'razorbackBoar',
+    special: {"type": "frenzy", "cooldown": 14},
+    meat: 'rawBoarMeat',
+    name: 'Razormane Boar',
+    level: 11,
+    zone: 'durotar',
+    archetype: 'boar',
+    color: 0x6f5238,
+    accent: 0xe8d8b0,
+    scale: 1.05,
+    hide: 'mediumHide',
+    desc: 'A bristling red-dirt boar with tusks like daggers.',
+  },
+
+  // Westfall
+  westfallBandit: {
+    id: 'westfallBandit',
+    special: {"type": "frenzy", "cooldown": 13},
+    name: 'Defias Bandit',
+    level: 8,
+    zone: 'westfall',
+    archetype: 'humanoid',
+    color: 0x7a4a3a,
+    accent: 0xb91c1c,
+    scale: 1.0,
+    cloth: 'linenCloth',
+    desc: 'A red-masked Defias outlaw preying on Westfall’s farms and caravans.',
+  },
+  harvestGolem: {
+    id: 'harvestGolem',
+    special: {"type": "slam", "cooldown": 12, "power": 1.55},
+    name: 'Harvest Golem',
+    level: 11,
+    zone: 'westfall',
+    archetype: 'golem',
+    color: 0xb9a05a,
+    accent: 0xf59e0b,
+    scale: 1.15,
+    desc: 'A haywire farm construct of wood and brass that no longer obeys its master.',
+  },
+  murlocForager: {
+    id: 'murlocForager',
+    special: {"type": "frenzy", "cooldown": 14},
+    name: 'Murloc Forager',
+    level: 14,
+    zone: 'westfall',
+    archetype: 'humanoid',
+    color: 0x2f8f7a,
+    accent: 0xfde68a,
+    scale: 0.9,
+    hide: 'lightHide',
+    desc: 'A gurgling fish-man that raids the shoreline for shiny things.',
+  },
+  edwinVanCleef: {
+    id: 'edwinVanCleef',
+    special: {"type": "slam", "cooldown": 10, "power": 1.85},
+    name: 'Edwin VanCleef',
+    level: 16,
+    zone: 'westfall',
+    archetype: 'humanoid',
+    color: 0x7a4a3a,
+    accent: 0xb91c1c,
+    scale: 1.55,
+    elite: true,
+    cloth: 'silkCloth',
+    desc: 'The cunning leader of the Defias Brotherhood, hiding out in Westfall.',
+  },
+
+  // Duskwood
+  worgenStalker: {
+    id: 'worgenStalker',
+    special: {"type": "frenzy", "cooldown": 12},
+    meat: 'rawWolfMeat',
+    name: 'Worgen Stalker',
+    level: 19,
+    zone: 'duskwood',
+    archetype: 'wolf',
+    color: 0x4a3f52,
+    accent: 0xb04cf0,
+    scale: 1.1,
+    hide: 'mediumHide',
+    desc: 'A cursed wolf-man with glowing eyes that hunts beneath the Duskwood canopy.',
+  },
+  duskSpider: {
+    id: 'duskSpider',
+    special: {"type": "bolt", "cooldown": 12, "power": 1.25, "school": "nature", "name": "Venom Spit"},
+    name: 'Duskweb Spider',
+    level: 22,
+    zone: 'duskwood',
+    archetype: 'spider',
+    color: 0x2f2a40,
+    accent: 0x7df9ff,
+    scale: 1.15,
+    hide: 'mediumHide',
+    desc: 'A bloated spider whose shadowy webs choke the old forest paths.',
+  },
+  restlessGhoul: {
+    id: 'restlessGhoul',
+    special: {"type": "slam", "cooldown": 13, "power": 1.45},
+    name: 'Restless Ghoul',
+    level: 25,
+    zone: 'duskwood',
+    archetype: 'undead',
+    color: 0x7a8f8a,
+    accent: 0x7df9ff,
+    scale: 1.0,
+    cloth: 'silkCloth',
+    desc: 'One of the many dead that refuse to stay buried in Duskwood.',
+  },
+  stitches: {
+    id: 'stitches',
+    special: {"type": "slam", "cooldown": 10, "power": 1.8},
+    name: 'Stitches',
+    level: 28,
+    zone: 'duskwood',
+    archetype: 'undead',
+    color: 0x9aa89a,
+    accent: 0x86efac,
+    scale: 1.8,
+    elite: true,
+    cloth: 'silkCloth',
+    desc: 'A towering abomination stitched together by the necromancers of Darkshire’s tombs.',
+  },
 };
 
 /** Regular mobs spawned per zone (5 each) plus one elite boss. */
 export const ZONE_MOB_TYPES = {
-  elwynn: { regular: ['boar', 'forestWolf', 'koboldGeomancer'], boss: 'hogger', bossAngle: 2.3, bossDist: 52 },
-  durotar: { regular: ['durotarScorpion', 'kolkarCentaur', 'quilboarThornweaver'], boss: 'jinZakk', bossAngle: 2.5, bossDist: 54 },
+  elwynn: { regular: ['boar', 'forestWolf', 'koboldGeomancer', 'gnollPillager'], boss: 'hogger', bossAngle: 2.3, bossDist: 52 },
+  westfall: { regular: ['westfallBandit', 'harvestGolem', 'murlocForager'], boss: 'edwinVanCleef', bossAngle: 2.6, bossDist: 48 },
+  durotar: { regular: ['durotarScorpion', 'kolkarCentaur', 'quilboarThornweaver', 'razorbackBoar'], boss: 'jinZakk', bossAngle: 2.5, bossDist: 54 },
+  duskwood: { regular: ['worgenStalker', 'duskSpider', 'restlessGhoul'], boss: 'stitches', bossAngle: 0.35, bossDist: 44 },
   ashenvale: { regular: ['furbolgShaman', 'satyrHellcaller', 'ashenvaleSpider'], boss: 'shadeOfXavius', bossAngle: 2.4, bossDist: 55 },
   tanaris: { regular: ['sandfangOgre', 'duneBasilisk', 'silithidRavager'], boss: 'oggrakTheSandbreaker', bossAngle: 2.3, bossDist: 55 },
   icecrown: { regular: ['iceGhoul', 'frostSkeleton', 'frostSaber'], boss: 'echoOfKelthuzad', bossAngle: 2.4, bossDist: 54 },
 };
 
-export const SPAWNS_PER_TYPE = 5;
+export const SPAWNS_PER_TYPE = 6;
 
 // ---------------------------------------------------------------------------
 // NPCs & stations
 // ---------------------------------------------------------------------------
 
 export const NPC_DEFS = {
-  crossroads: { quest: 'Chronicler Aelon', vendor: 'Merchant Vex', banker: 'Brom Ironvault', flight: 'Gryphon Keeper Talia' },
-  elwynn: { quest: 'Marshal Dughan', vendor: 'Barkeep Durn', banker: 'Mira Goldwell', flight: 'Flight Master Ryn' },
-  durotar: { quest: 'Orgnil Soulscar', vendor: 'Trader Zog', banker: 'Grimsa Ironjaw', flight: 'Wind Rider Kova' },
-  ashenvale: { quest: 'Sentinel Lyra', vendor: 'Sylva Moonbreeze', banker: 'Elandor Quill', flight: 'Hippogryph Tamer Ithil' },
-  tanaris: { quest: 'Wrench Gearspanner', vendor: 'Grizzl Sparkfuse', banker: 'Sable Coinfinger', flight: 'Goblin Pilot Fizz' },
-  icecrown: { quest: 'Crusader Alden', vendor: 'Quartermaster Voss', banker: 'Brother Coldcoin', flight: 'Gryphon Rider Sigrun' },
+  crossroads: { quest: 'Chronicler Aelon', vendor: 'Merchant Vex', banker: 'Brom Ironvault', flight: 'Gryphon Keeper Talia', board: 'Bounty Board' },
+  elwynn: { quest: 'Marshal Dughan', vendor: 'Barkeep Durn', banker: 'Mira Goldwell', flight: 'Flight Master Ryn', board: 'Bounty Board' },
+  westfall: { quest: 'Gryan Stoutmantle', vendor: 'Salma Saldean', banker: 'Tobias Furlbrow', flight: 'Gryphon Keeper Dungar', board: 'Bounty Board' },
+  durotar: { quest: 'Orgnil Soulscar', vendor: 'Trader Zog', banker: 'Grimsa Ironjaw', flight: 'Wind Rider Kova', board: 'Bounty Board' },
+  duskwood: { quest: 'Commander Ebonlocke', vendor: 'Tavernkeep Hann', banker: 'Clerk Lumen', flight: 'Gryphon Keeper Corwin', board: 'Bounty Board' },
+  ashenvale: { quest: 'Sentinel Lyra', vendor: 'Sylva Moonbreeze', banker: 'Elandor Quill', flight: 'Hippogryph Tamer Ithil', board: 'Bounty Board' },
+  tanaris: { quest: 'Wrench Gearspanner', vendor: 'Grizzl Sparkfuse', banker: 'Sable Coinfinger', flight: 'Goblin Pilot Fizz', board: 'Bounty Board' },
+  icecrown: { quest: 'Crusader Alden', vendor: 'Quartermaster Voss', banker: 'Brother Coldcoin', flight: 'Gryphon Rider Sigrun', board: 'Bounty Board' },
 };
 
 /** Local hub offsets (x east, z south) before multiplying by hubScale. */
@@ -472,6 +695,7 @@ export const HUB_OFFSETS = {
   vendor: { x: 3, z: -8 },
   banker: { x: -7, z: -4 },
   flight: { x: -8, z: 5 },
+  board: { x: 10, z: -6 },
   furnace: { x: 0, z: 11 },
   anvil: { x: 4, z: 12 },
   fire: { x: -4, z: 11 },
@@ -482,6 +706,7 @@ export const NPC_ROLE_META = {
   vendor: { icon: '🛒', color: '#4ade80', title: 'Merchant' },
   banker: { icon: '🏦', color: '#60a5fa', title: 'Banker' },
   flight: { icon: '🦅', color: '#f87171', title: 'Flight Master' },
+  board: { icon: '📋', color: '#a78bfa', title: 'Bounty Board' },
 };
 
 // ---------------------------------------------------------------------------
@@ -683,6 +908,64 @@ export const QUESTS = [
       ],
     },
   },
+
+  // ---- Low & mid game expansion: new quests, chains, chests & bounty boards ----
+  {"id": "q_first_steps", "name": "First Steps", "giver": "npc_crossroads_quest", "zone": "elwynn", "level": 1, "text": "Every hero starts somewhere. Thin the boars near the road and chase off a wolf or two, then come back for real work.", "objectives": [{"type": "kill", "count": 3, "label": "Wild Boars slain", "target": "boar"}, {"type": "kill", "count": 2, "label": "Forest Wolves slain", "target": "forestWolf"}], "rewards": {"xp": 150, "gold": 6, "items": [{"id": "minorHealingPotion", "qty": 2}]}},
+  {"id": "q_road_wardens", "name": "Road Wardens", "giver": "npc_crossroads_quest", "zone": "elwynn", "level": 4, "text": "The road to Goldshire is no longer safe. Deal with the wolves and the kobolds that ambush travellers.", "objectives": [{"type": "kill", "count": 4, "label": "Forest Wolves slain", "target": "forestWolf"}, {"type": "kill", "count": 3, "label": "Kobold Geomancers slain", "target": "koboldGeomancer"}], "rewards": {"xp": 340, "gold": 12, "items": [{"id": "copperHelm", "qty": 1}, {"id": "cookedMinnow", "qty": 2}]}, "requires": ["q_first_steps"]},
+  {"id": "q_herbal_tea", "name": "Herbal Tea", "giver": "npc_crossroads_quest", "zone": "elwynn", "level": 2, "text": "The innkeeper at the Crossroads swears by peacebloom tea with a pinch of silverleaf. Gather some for the kitchen.", "objectives": [{"type": "gather", "count": 5, "label": "Peacebloom gathered", "item": "peacebloom"}, {"type": "gather", "count": 3, "label": "Silverleaf gathered", "item": "silverleaf"}], "rewards": {"xp": 260, "gold": 10, "items": [{"id": "roastedBoar", "qty": 2}, {"id": "emptyVial", "qty": 2}]}},
+  {"id": "q_treasure_hunter", "name": "Lost Strongboxes", "giver": "npc_crossroads_quest", "zone": "crossroads", "level": 3, "text": "Travellers have been losing strongboxes all over the roads. Find and open two treasure chests.", "objectives": [{"type": "chest", "count": 2, "label": "Treasure chests opened"}], "rewards": {"xp": 260, "gold": 16, "items": [{"id": "minorHealingPotion", "qty": 2}]}},
+  {"id": "q_westfall_call", "name": "Trouble in Westfall", "giver": "npc_crossroads_quest", "zone": "westfall", "level": 7, "text": "Sentinel Hill sent word: Defias bandits and runaway harvest golems are overrunning the farmland. Head south and help thin them out.", "objectives": [{"type": "kill", "count": 6, "label": "Defias Bandits defeated", "target": "westfallBandit"}, {"type": "kill", "count": 3, "label": "Harvest Golems destroyed", "target": "harvestGolem"}], "rewards": {"xp": 640, "gold": 20, "items": [{"id": "tinChest", "qty": 1}, {"id": "roastedBoar", "qty": 2}]}, "requires": ["q_first_steps"]},
+  {"id": "q_fresh_catch", "name": "Fresh Catch", "giver": "npc_elwynn_quest", "zone": "elwynn", "level": 2, "text": "The Goldshire inn is out of fish. Catch five minnows from the lake for tonight’s stew.", "objectives": [{"type": "gather", "count": 5, "label": "Raw Minnow caught", "item": "rawMinnow"}], "rewards": {"xp": 220, "gold": 8, "items": [{"id": "roastedBoar", "qty": 2}]}},
+  {"id": "q_peacebloom", "name": "Petals for the Inn", "giver": "npc_elwynn_quest", "zone": "elwynn", "level": 2, "text": "A handful of peacebloom would do the inn’s remedies a world of good. Pick six blossoms.", "objectives": [{"type": "gather", "count": 6, "label": "Peacebloom gathered", "item": "peacebloom"}], "rewards": {"xp": 240, "gold": 8, "items": [{"id": "minorHealingPotion", "qty": 2}]}},
+  {"id": "q_boar_hunt", "name": "Boar Hunter", "giver": "npc_elwynn_quest", "zone": "elwynn", "level": 2, "text": "The wild boar herds are getting bold. Hunt down eight of them.", "objectives": [{"type": "kill", "count": 8, "label": "Wild Boars slain", "target": "boar"}], "rewards": {"xp": 260, "gold": 9, "items": [{"id": "copperLegs", "qty": 1}, {"id": "minorHealingPotion", "qty": 1}]}},
+  {"id": "q_kobolds", "name": "Candle Thieves", "giver": "npc_elwynn_quest", "zone": "elwynn", "level": 4, "text": "The kobold geomancers have been stealing candles and scaring the farmers half to death. Drive off six of them.", "objectives": [{"type": "kill", "count": 6, "label": "Kobold Geomancers slain", "target": "koboldGeomancer"}], "rewards": {"xp": 320, "gold": 11, "items": [{"id": "minorHealingPotion", "qty": 2}, {"id": "cookedMinnow", "qty": 2}]}},
+  {"id": "q_gnolls", "name": "Riverpaw Raiders", "giver": "npc_elwynn_quest", "zone": "elwynn", "level": 6, "text": "Riverpaw gnolls are raiding the road. Show them the militia still has teeth — defeat six pillagers.", "objectives": [{"type": "kill", "count": 6, "label": "Riverpaw Pillagers defeated", "target": "gnollPillager"}], "rewards": {"xp": 440, "gold": 15, "items": [{"id": "tinHelm", "qty": 1}, {"id": "minorHealingPotion", "qty": 2}]}, "requires": ["q_wolves"]},
+  {"id": "q_elwynn_chests", "name": "Strongboxes in the Grass", "giver": "npc_elwynn_quest", "zone": "elwynn", "level": 4, "text": "Travellers have been stashing valuables in strongboxes across the Vale. Open three treasure chests.", "objectives": [{"type": "chest", "count": 3, "label": "Treasure chests opened"}], "rewards": {"xp": 330, "gold": 14, "items": [{"id": "roastedBoar", "qty": 2}, {"id": "minorHealingPotion", "qty": 2}]}},
+  {"id": "q_west_bandits", "name": "Red Masks in the Wheat", "giver": "npc_westfall_quest", "zone": "westfall", "level": 8, "text": "Defias bandits are burning haystacks and robbing farmers. Defeat eight of the red-masked outlaws.", "objectives": [{"type": "kill", "count": 8, "label": "Defias Bandits defeated", "target": "westfallBandit"}], "rewards": {"xp": 520, "gold": 16, "items": [{"id": "tinHelm", "qty": 1}, {"id": "minorHealingPotion", "qty": 2}]}},
+  {"id": "q_west_golems", "name": "The Harvest Goes Haywire", "giver": "npc_westfall_quest", "zone": "westfall", "level": 10, "text": "The harvest golems have gone rogue and are trampling the fields. Shut down six of them.", "objectives": [{"type": "kill", "count": 6, "label": "Harvest Golems destroyed", "target": "harvestGolem"}], "rewards": {"xp": 680, "gold": 20, "items": [{"id": "tinLegs", "qty": 1}, {"id": "minorHealingPotion", "qty": 2}]}},
+  {"id": "q_west_murlocs", "name": "Gurgling Raiders", "giver": "npc_westfall_quest", "zone": "westfall", "level": 12, "text": "Murlocs are swarming up from the shore and raiding the farms. Drive off eight foragers.", "objectives": [{"type": "kill", "count": 8, "label": "Murloc Foragers defeated", "target": "murlocForager"}], "rewards": {"xp": 820, "gold": 24, "items": [{"id": "tinBoots", "qty": 1}, {"id": "roastedBoar", "qty": 2}]}},
+  {"id": "q_west_crops", "name": "A Farmer’s Plea", "giver": "npc_westfall_quest", "zone": "westfall", "level": 8, "text": "The Saldeans need peacebloom and silverleaf for poultices and seasonings. Gather eight peacebloom and six silverleaf.", "objectives": [{"type": "gather", "count": 8, "label": "Peacebloom gathered", "item": "peacebloom"}, {"type": "gather", "count": 6, "label": "Silverleaf gathered", "item": "silverleaf"}], "rewards": {"xp": 560, "gold": 16, "items": [{"id": "roastedBoar", "qty": 2}, {"id": "minorManaPotion", "qty": 1}]}},
+  {"id": "q_west_fish", "name": "Trout for Sentinel Hill", "giver": "npc_westfall_quest", "zone": "westfall", "level": 10, "text": "The watchtower kitchens are empty. Catch five trout from the Westfall pond.", "objectives": [{"type": "gather", "count": 5, "label": "Raw Trout caught", "item": "rawTrout"}], "rewards": {"xp": 600, "gold": 18, "items": [{"id": "cookedTrout", "qty": 2}, {"id": "minorHealingPotion", "qty": 1}]}},
+  {"id": "q_west_chests", "name": "Spoils of the Fields", "giver": "npc_westfall_quest", "zone": "westfall", "level": 10, "text": "The Defias have been hiding loot in strongboxes around the fields. Open three of them.", "objectives": [{"type": "chest", "count": 3, "label": "Treasure chests opened"}], "rewards": {"xp": 580, "gold": 22, "items": [{"id": "tinBoots", "qty": 1}, {"id": "minorHealingPotion", "qty": 2}]}},
+  {"id": "q_vancleef", "name": "The Defias Brotherhood", "giver": "npc_westfall_quest", "zone": "westfall", "level": 13, "text": "Edwin VanCleef himself is hiding in Westfall, directing the Defias from the shadows. End his schemes.", "objectives": [{"type": "kill", "count": 1, "label": "Edwin VanCleef defeated", "target": "edwinVanCleef"}], "rewards": {"xp": 2100, "gold": 50, "items": [{"id": "bronzeChest", "qty": 1}, {"id": "bronzeSword", "qty": 1}]}, "requires": ["q_west_bandits"]},
+  {"id": "q_duro_boars", "name": "Razormane Bacon", "giver": "npc_durotar_quest", "zone": "durotar", "level": 9, "text": "The razorback boars are tearing up the canyon trails. Cull eight of them — and bring home dinner.", "objectives": [{"type": "kill", "count": 8, "label": "Razorback Boars slain", "target": "razorbackBoar"}], "rewards": {"xp": 660, "gold": 18, "items": [{"id": "roastedBoar", "qty": 2}, {"id": "minorHealingPotion", "qty": 2}]}},
+  {"id": "q_duro_quilboar", "name": "Thornweaver Thorns", "giver": "npc_durotar_quest", "zone": "durotar", "level": 12, "text": "Quilboar thornweavers are sowing brambles and curses across the wastes. Defeat eight of them.", "objectives": [{"type": "kill", "count": 8, "label": "Quilboar Thornweavers defeated", "target": "quilboarThornweaver"}], "rewards": {"xp": 880, "gold": 22, "items": [{"id": "tinLegs", "qty": 1}, {"id": "minorManaPotion", "qty": 1}]}},
+  {"id": "q_duro_fish", "name": "Trout from the Oasis", "giver": "npc_durotar_quest", "zone": "durotar", "level": 10, "text": "The oasis trout are biting. Catch five for the Razor Hill cook fires.", "objectives": [{"type": "gather", "count": 5, "label": "Raw Trout caught", "item": "rawTrout"}], "rewards": {"xp": 620, "gold": 16, "items": [{"id": "cookedTrout", "qty": 2}]}},
+  {"id": "q_duro_silverleaf", "name": "Silverleaf for the Apothecary", "giver": "npc_durotar_quest", "zone": "durotar", "level": 9, "text": "The apothecary needs silverleaf for a salve that keeps the scorpion stings from festering. Gather seven.", "objectives": [{"type": "gather", "count": 7, "label": "Silverleaf gathered", "item": "silverleaf"}], "rewards": {"xp": 560, "gold": 14, "items": [{"id": "minorManaPotion", "qty": 2}]}},
+  {"id": "q_duro_chests", "name": "Scorched Strongboxes", "giver": "npc_durotar_quest", "zone": "durotar", "level": 12, "text": "Raiders have been stashing plunder in strongboxes across Durotar. Open three of them.", "objectives": [{"type": "chest", "count": 3, "label": "Treasure chests opened"}], "rewards": {"xp": 740, "gold": 24, "items": [{"id": "tinBoots", "qty": 1}, {"id": "minorHealingPotion", "qty": 2}]}},
+  {"id": "q_dusk_worgen", "name": "Bite of the Worgen", "giver": "npc_duskwood_quest", "zone": "duskwood", "level": 19, "text": "Worgen stalkers prowl the edges of Darkshire at night. Put down eight of the beasts.", "objectives": [{"type": "kill", "count": 8, "label": "Worgen Stalkers slain", "target": "worgenStalker"}], "rewards": {"xp": 2000, "gold": 30, "items": [{"id": "silkClothHood", "qty": 1}, {"id": "healingPotion", "qty": 2}]}},
+  {"id": "q_dusk_spiders", "name": "Webs in the Dark", "giver": "npc_duskwood_quest", "zone": "duskwood", "level": 22, "text": "Duskweb spiders have overrun the old road. Clear out eight of them.", "objectives": [{"type": "kill", "count": 8, "label": "Duskweb Spiders slain", "target": "duskSpider"}], "rewards": {"xp": 2400, "gold": 34, "items": [{"id": "silkClothLeggings", "qty": 1}, {"id": "healingPotion", "qty": 2}]}},
+  {"id": "q_dusk_ghouls", "name": "The Restless Dead", "giver": "npc_duskwood_quest", "zone": "duskwood", "level": 24, "text": "The graveyards are overflowing with restless ghouls. Lay eight of them to rest.", "objectives": [{"type": "kill", "count": 8, "label": "Restless Ghouls laid to rest", "target": "restlessGhoul"}], "rewards": {"xp": 2900, "gold": 38, "items": [{"id": "jadeRing", "qty": 1}, {"id": "healingPotion", "qty": 2}]}},
+  {"id": "q_dusk_herbs", "name": "Mageroyal for Darkshire", "giver": "npc_duskwood_quest", "zone": "duskwood", "level": 20, "text": "Darkshire’s healers need mageroyal for their remedies. Gather eight blossoms from the haunted woods.", "objectives": [{"type": "gather", "count": 8, "label": "Mageroyal gathered", "item": "mageroyal"}], "rewards": {"xp": 2200, "gold": 30, "items": [{"id": "manaPotion", "qty": 2}, {"id": "healingPotion", "qty": 1}]}},
+  {"id": "q_dusk_fish", "name": "Salmon Run", "giver": "npc_duskwood_quest", "zone": "duskwood", "level": 23, "text": "The salmon are running in the Duskwood pond. Catch five for the tavern.", "objectives": [{"type": "gather", "count": 5, "label": "Raw Salmon caught", "item": "rawSalmon"}], "rewards": {"xp": 2500, "gold": 32, "items": [{"id": "cookedSalmon", "qty": 2}]}},
+  {"id": "q_dusk_chests", "name": "Grave Robbers’ Caches", "giver": "npc_duskwood_quest", "zone": "duskwood", "level": 22, "text": "Grave robbers have hidden their loot in caches around Duskwood. Find and open four treasure chests.", "objectives": [{"type": "chest", "count": 4, "label": "Treasure chests opened"}], "rewards": {"xp": 2700, "gold": 42, "items": [{"id": "silkClothRobes", "qty": 1}, {"id": "healingPotion", "qty": 2}]}},
+  {"id": "q_stitches", "name": "Stitches Must Fall", "giver": "npc_duskwood_quest", "zone": "duskwood", "level": 26, "text": "A towering abomination called Stitches has been assembled from the dead of Darkshire. Destroy it before it reaches the town gates.", "objectives": [{"type": "kill", "count": 1, "label": "Stitches destroyed", "target": "stitches"}], "rewards": {"xp": 4800, "gold": 80, "items": [{"id": "thickHideChest", "qty": 1}, {"id": "jadeTrinket", "qty": 1}, {"id": "healingPotion", "qty": 3}]}, "requires": ["q_dusk_ghouls"]},
+  {"id": "q_ashen_satyrs", "name": "Hellcallers of the Glade", "giver": "npc_ashenvale_quest", "zone": "ashenvale", "level": 24, "text": "Satyr hellcallers are twisting the forest with fel fire. Defeat eight of them.", "objectives": [{"type": "kill", "count": 8, "label": "Satyr Hellcallers defeated", "target": "satyrHellcaller"}], "rewards": {"xp": 2500, "gold": 36, "items": [{"id": "silkClothLeggings", "qty": 1}, {"id": "healingPotion", "qty": 2}]}},
+  {"id": "q_ashen_spiders", "name": "Silk and Venom", "giver": "npc_ashenvale_quest", "zone": "ashenvale", "level": 25, "text": "The Ashenvale spiders have grown aggressive. Slay eight of them.", "objectives": [{"type": "kill", "count": 8, "label": "Ashenvale Spiders slain", "target": "ashenvaleSpider"}], "rewards": {"xp": 3000, "gold": 42, "items": [{"id": "jadeTrinket", "qty": 1}, {"id": "manaPotion", "qty": 2}]}},
+  {"id": "q_ashen_fish", "name": "Moonwell Salmon", "giver": "npc_ashenvale_quest", "zone": "ashenvale", "level": 25, "text": "Catch five salmon from the moonwell lake for Astranaar’s tables.", "objectives": [{"type": "gather", "count": 5, "label": "Raw Salmon caught", "item": "rawSalmon"}], "rewards": {"xp": 2700, "gold": 34, "items": [{"id": "cookedSalmon", "qty": 2}, {"id": "manaPotion", "qty": 1}]}},
+  {"id": "q_ashen_chests", "name": "Glade Caches", "giver": "npc_ashenvale_quest", "zone": "ashenvale", "level": 25, "text": "Ancient strongboxes lie hidden among the glade’s roots. Find and open four of them.", "objectives": [{"type": "chest", "count": 4, "label": "Treasure chests opened"}], "rewards": {"xp": 3100, "gold": 46, "items": [{"id": "elixirOfMight", "qty": 1}, {"id": "healingPotion", "qty": 2}]}},
+  {"id": "q_tanaris_basilisks", "name": "Basilisk Scales", "giver": "npc_tanaris_quest", "zone": "tanaris", "level": 33, "text": "Dune basilisks are petrifying the caravan routes. Cull eight of the lizards.", "objectives": [{"type": "kill", "count": 8, "label": "Dune Basilisks slain", "target": "duneBasilisk"}], "rewards": {"xp": 3700, "gold": 52, "items": [{"id": "mithrilBoots", "qty": 1}, {"id": "healingPotion", "qty": 2}]}},
+  {"id": "q_tanaris_silithid", "name": "Silithid Swarm", "giver": "npc_tanaris_quest", "zone": "tanaris", "level": 38, "text": "Silithid ravagers are boiling up from beneath the dunes. Destroy eight of them.", "objectives": [{"type": "kill", "count": 8, "label": "Silithid Ravagers destroyed", "target": "silithidRavager"}], "rewards": {"xp": 4300, "gold": 60, "items": [{"id": "mithrilChest", "qty": 1}, {"id": "greaterHealingPotion", "qty": 2}]}},
+  {"id": "q_tanaris_chests", "name": "Buried Strongboxes", "giver": "npc_tanaris_quest", "zone": "tanaris", "level": 35, "text": "The sands have uncovered old strongboxes. Open four treasure chests before the goblins get to them.", "objectives": [{"type": "chest", "count": 4, "label": "Treasure chests opened"}], "rewards": {"xp": 3900, "gold": 62, "items": [{"id": "greaterHealingPotion", "qty": 2}, {"id": "heartyStew", "qty": 2}]}},
+  {"id": "q_ice_sabers", "name": "Frost Saber Pelts", "giver": "npc_icecrown_quest", "zone": "icecrown", "level": 52, "text": "Frost sabers are hunting the Argent Post scouts. Slay eight of the great cats.", "objectives": [{"type": "kill", "count": 8, "label": "Frost Sabers slain", "target": "frostSaber"}], "rewards": {"xp": 6200, "gold": 74, "items": [{"id": "frostHideChest", "qty": 1}, {"id": "heartyStew", "qty": 2}]}},
+  {"id": "q_ice_skeletons", "name": "Bones of the Frozen", "giver": "npc_icecrown_quest", "zone": "icecrown", "level": 50, "text": "Frost skeletons claw their way out of the ice each night. Destroy eight of them.", "objectives": [{"type": "kill", "count": 8, "label": "Frost Skeletons destroyed", "target": "frostSkeleton"}], "rewards": {"xp": 6800, "gold": 80, "items": [{"id": "frostHideBoots", "qty": 1}, {"id": "greaterHealingPotion", "qty": 2}]}},
+  {"id": "q_ice_chests", "name": "Frozen Caches", "giver": "npc_icecrown_quest", "zone": "icecrown", "level": 50, "text": "Crusaders long gone left supplies in frozen caches across the peaks. Open four treasure chests.", "objectives": [{"type": "chest", "count": 4, "label": "Treasure chests opened"}], "rewards": {"xp": 6600, "gold": 82, "items": [{"id": "frostguardElixir", "qty": 1}, {"id": "greaterHealingPotion", "qty": 2}]}},
+  {"id": "b_cross_wolves", "name": "Bounty: Wolves on the Road", "giver": "npc_crossroads_board", "zone": "crossroads", "level": 2, "text": "Wolves are harrying travellers on the road to Goldshire. Cull five of them for the bounty.", "objectives": [{"type": "kill", "count": 5, "label": "Forest Wolves slain", "target": "forestWolf"}], "rewards": {"xp": 160, "gold": 8, "items": [{"id": "roastedBoar", "qty": 1}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_cross_copper", "name": "Bounty: Copper for the Forge", "giver": "npc_crossroads_board", "zone": "crossroads", "level": 2, "text": "The Crossroads smith pays for copper ore. Bring in six chunks.", "objectives": [{"type": "gather", "count": 6, "label": "Copper Ore gathered", "item": "copperOre"}], "rewards": {"xp": 150, "gold": 8, "items": [{"id": "minorHealingPotion", "qty": 1}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_elwynn_boars", "name": "Bounty: Boar Cull", "giver": "npc_elwynn_board", "zone": "elwynn", "level": 2, "text": "The Goldshire farmers want the boar herds thinned. Slay six wild boars.", "objectives": [{"type": "kill", "count": 6, "label": "Wild Boars slain", "target": "boar"}], "rewards": {"xp": 170, "gold": 9, "items": [{"id": "cookedMinnow", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_elwynn_herbs", "name": "Bounty: Peacebloom Picking", "giver": "npc_elwynn_board", "zone": "elwynn", "level": 2, "text": "The inn pays for fresh peacebloom. Gather four blossoms.", "objectives": [{"type": "gather", "count": 4, "label": "Peacebloom gathered", "item": "peacebloom"}], "rewards": {"xp": 140, "gold": 7, "items": [{"id": "minorHealingPotion", "qty": 1}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_west_bandits", "name": "Bounty: Red Mask Roundup", "giver": "npc_westfall_board", "zone": "westfall", "level": 8, "text": "Sentinel Hill pays for every Defias bandit driven off. Defeat six.", "objectives": [{"type": "kill", "count": 6, "label": "Defias Bandits defeated", "target": "westfallBandit"}], "rewards": {"xp": 430, "gold": 16, "items": [{"id": "roastedBoar", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_west_chests", "name": "Bounty: Field Strongboxes", "giver": "npc_westfall_board", "zone": "westfall", "level": 10, "text": "A bounty is posted for valuables recovered from Westfall’s strongboxes. Open two chests.", "objectives": [{"type": "chest", "count": 2, "label": "Treasure chests opened"}], "rewards": {"xp": 430, "gold": 22, "items": [{"id": "minorHealingPotion", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_duro_scorpions", "name": "Bounty: Scorpid Stings", "giver": "npc_durotar_board", "zone": "durotar", "level": 10, "text": "Razor Hill will pay for every scorpid removed from the canyon road. Slay six.", "objectives": [{"type": "kill", "count": 6, "label": "Durotar Scorpid slain", "target": "durotarScorpion"}], "rewards": {"xp": 500, "gold": 16, "items": [{"id": "cookedTrout", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_duro_tin", "name": "Bounty: Tin Delivery", "giver": "npc_durotar_board", "zone": "durotar", "level": 11, "text": "The forge wants tin ore. Bring in five chunks.", "objectives": [{"type": "gather", "count": 5, "label": "Tin Ore gathered", "item": "tinOre"}], "rewards": {"xp": 460, "gold": 15, "items": [{"id": "minorManaPotion", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_dusk_worgen", "name": "Bounty: Worgen Hunt", "giver": "npc_duskwood_board", "zone": "duskwood", "level": 19, "text": "Darkshire pays for worgen pelts. Slay six stalkers.", "objectives": [{"type": "kill", "count": 6, "label": "Worgen Stalkers slain", "target": "worgenStalker"}], "rewards": {"xp": 1700, "gold": 28, "items": [{"id": "healingPotion", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_dusk_spiders", "name": "Bounty: Duskweb Extermination", "giver": "npc_duskwood_board", "zone": "duskwood", "level": 22, "text": "The council wants the Duskweb spiders cleared from the old road. Slay six.", "objectives": [{"type": "kill", "count": 6, "label": "Duskweb Spiders slain", "target": "duskSpider"}], "rewards": {"xp": 2000, "gold": 32, "items": [{"id": "silkCloth", "qty": 3}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_ashen_satyrs", "name": "Bounty: Satyr Scalps", "giver": "npc_ashenvale_board", "zone": "ashenvale", "level": 24, "text": "Astranaar pays for satyr hellcallers driven from the glade. Defeat six.", "objectives": [{"type": "kill", "count": 6, "label": "Satyr Hellcallers defeated", "target": "satyrHellcaller"}], "rewards": {"xp": 2200, "gold": 36, "items": [{"id": "healingPotion", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_ashen_herbs", "name": "Bounty: Mageroyal Order", "giver": "npc_ashenvale_board", "zone": "ashenvale", "level": 22, "text": "The healers need mageroyal. Gather five blossoms.", "objectives": [{"type": "gather", "count": 5, "label": "Mageroyal gathered", "item": "mageroyal"}], "rewards": {"xp": 1900, "gold": 30, "items": [{"id": "manaPotion", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_tanaris_ogres", "name": "Bounty: Sandfang Bounty", "giver": "npc_tanaris_board", "zone": "tanaris", "level": 34, "text": "Gadgetzan will pay for Sandfang ogres removed from the trade routes. Defeat six.", "objectives": [{"type": "kill", "count": 6, "label": "Sandfang Ogres slain", "target": "sandfangOgre"}], "rewards": {"xp": 3100, "gold": 48, "items": [{"id": "greaterHealingPotion", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_tanaris_dig", "name": "Bounty: Relic Recovery", "giver": "npc_tanaris_board", "zone": "tanaris", "level": 34, "text": "A collector wants relics from the dunes. Excavate four dig sites.", "objectives": [{"type": "dig", "count": 4, "label": "Dig sites excavated"}], "rewards": {"xp": 2900, "gold": 46, "items": [{"id": "healingPotion", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_ice_ghouls", "name": "Bounty: Ghoul Patrol", "giver": "npc_icecrown_board", "zone": "icecrown", "level": 48, "text": "The Argent Post pays for ice ghouls laid to rest. Destroy six.", "objectives": [{"type": "kill", "count": 6, "label": "Ice Ghouls laid to rest", "target": "iceGhoul"}], "rewards": {"xp": 5400, "gold": 72, "items": [{"id": "greaterHealingPotion", "qty": 2}]}, "repeatable": true, "cooldown": 180},
+  {"id": "b_ice_chests", "name": "Bounty: Frozen Caches", "giver": "npc_icecrown_board", "zone": "icecrown", "level": 50, "text": "Recover supplies from frozen caches. Open three treasure chests.", "objectives": [{"type": "chest", "count": 3, "label": "Treasure chests opened"}], "rewards": {"xp": 5400, "gold": 80, "items": [{"id": "heartyStew", "qty": 2}]}, "repeatable": true, "cooldown": 180},
 ];
 
 export const QUEST_BY_ID = Object.fromEntries(QUESTS.map((q) => [q.id, q]));
@@ -693,6 +976,8 @@ export const VENDOR_STOCK = [
   { id: 'minorHealingPotion', price: 12 },
   { id: 'minorManaPotion', price: 14 },
   { id: 'cookedMinnow', price: 10 },
+  { id: 'roastedBoar', price: 14 },
+  { id: 'grilledWolfSteak', price: 18 },
   { id: 'copperSword', price: 30 },
   { id: 'oakStaff', price: 30 },
   { id: 'oakBow', price: 30 },

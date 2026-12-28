@@ -136,6 +136,7 @@ function typeLabel(t) {
     herb: 'Herb',
     gem: 'Gem',
     fish: 'Raw Fish',
+    meat: 'Raw Meat',
     consumable: 'Consumable',
     dust: 'Enchanting Material',
     vial: 'Vial',
@@ -833,6 +834,7 @@ function WorldMapPanel({ state, actions, close }) {
             <span><i className="dot ore" /> Ore</span>
             <span><i className="dot herb" /> Herbs</span>
             <span><i className="dot dig" /> Dig site</span>
+            <span><i className="dot chest" /> Chest</span>
           </div>
         </div>
         <aside className="flight-list">
@@ -1041,6 +1043,7 @@ function CharacterPanel({ state, close, openModal }) {
             <div><span>Deaths</span><b>{state.stats.deaths}</b></div>
             <div><span>Quests completed</span><b>{state.stats.questsCompleted}/{QUESTS.length}</b></div>
             <div><span>Resources gathered</span><b>{state.stats.nodesGathered}</b></div>
+            <div><span>Treasure chests opened</span><b>{state.stats.chestsOpened || 0}</b></div>
             <div><span>Items crafted</span><b>{state.stats.itemsCrafted}</b></div>
             <div><span>Beasts skinned</span><b>{state.stats.skinned}</b></div>
             <div><span>Dig sites excavated</span><b>{state.stats.dug}</b></div>
@@ -1066,25 +1069,32 @@ function CharacterPanel({ state, close, openModal }) {
 function NpcPanel({ state, actions, close, npcId }) {
   const npc = NPC_BY_ID[npcId];
   if (!npc) return null;
+  const isBoard = npc.role === 'board';
   const available = engine.getAvailableQuests(state, npcId);
   const active = engine.getNpcActiveQuests(state, npcId);
+  const cooldown = isBoard ? engine.getNpcCooldownQuests(state, npcId) : [];
   const completedHere = QUESTS.filter((q) => q.giver === npcId && state.quests.completed.includes(q.id));
+  const speech = isBoard
+    ? available.length > 0
+      ? 'Fresh bounties are pinned to the board. Gold, supplies and a little glory await — and the board restocks, so check back often.'
+      : active.length > 0
+        ? 'Finish your posted bounty and the reward is yours.'
+        : 'Every bounty has been taken or is restocking. Check back in a few minutes.'
+    : available.length > 0
+      ? 'Adventurer! I have work that needs doing. Will you lend a hand?'
+      : active.length > 0
+        ? 'How goes your task? Azeroth is counting on you.'
+        : 'You have done all I could ask, hero. The land is safer thanks to you.';
   return (
-    <Modal title={npc.name} icon="📜" onClose={close} extraClass="npc-modal">
+    <Modal title={npc.name} icon={isBoard ? '📋' : '📜'} onClose={close} extraClass={`npc-modal ${isBoard ? 'bounty-modal' : ''}`}>
       <div className="npc-dialog">
         <div className="npc-speech">
-          <span className="npc-avatar">🧙</span>
-          <p>
-            {available.length > 0
-              ? 'Adventurer! I have work that needs doing. Will you lend a hand?'
-              : active.length > 0
-                ? 'How goes your task? Azeroth is counting on you.'
-                : 'You have done all I could ask, hero. The land is safer thanks to you.'}
-          </p>
+          <span className="npc-avatar">{isBoard ? '📋' : '🧙'}</span>
+          <p>{speech}</p>
         </div>
         {active.length > 0 && (
           <>
-            <h4 className="detail-subtitle">In Progress</h4>
+            <h4 className="detail-subtitle">{isBoard ? 'Active Bounties' : 'In Progress'}</h4>
             {active.map((q) => {
               const prog = state.quests.active[q.id];
               return (
@@ -1108,12 +1118,15 @@ function NpcPanel({ state, actions, close, npcId }) {
         )}
         {available.length > 0 && (
           <>
-            <h4 className="detail-subtitle">Available Quests</h4>
-            {available.map((q) => (
+            <h4 className="detail-subtitle">{isBoard ? 'Posted Bounties' : 'Available Quests'}</h4>
+            {[...available].sort((a, b) => a.level - b.level).map((q) => (
               <div key={q.id} className="npc-quest">
                 <div className="npc-quest-head">
                   <b>{q.name}</b>
-                  <span className="req-pill">Lv {q.level}</span>
+                  <span className="npc-quest-pills">
+                    {q.repeatable && <span className="req-pill bounty-pill">🔁 Bounty</span>}
+                    <span className="req-pill">Lv {q.level}</span>
+                  </span>
                 </div>
                 <p className="quest-text">{q.text}</p>
                 {q.objectives.map((obj, i) => (
@@ -1134,10 +1147,25 @@ function NpcPanel({ state, actions, close, npcId }) {
                   ))}
                 </div>
                 <button type="button" className="gold-btn small" onClick={() => actions.acceptQuest(q.id)}>
-                  Accept Quest
+                  {q.repeatable ? 'Accept Bounty' : 'Accept Quest'}
                 </button>
               </div>
             ))}
+          </>
+        )}
+        {cooldown.length > 0 && (
+          <>
+            <h4 className="detail-subtitle">Restocking</h4>
+            <div className="cooldown-list">
+              {cooldown.map(({ quest, remaining }) => (
+                <div key={quest.id} className="cooldown-row">
+                  <span>{quest.name}</span>
+                  <b>
+                    {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
+                  </b>
+                </div>
+              ))}
+            </div>
           </>
         )}
         {completedHere.length > 0 && (

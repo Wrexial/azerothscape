@@ -125,6 +125,7 @@ export function drawWorldMap(canvas, state, opts = {}) {
     if (node.kind === 'ore') color = '#ffb26b';
     else if (node.kind === 'herb') color = '#f9a8d4';
     else if (node.kind === 'dig') color = '#fde68a';
+    else if (node.kind === 'chest') color = '#ff8a4c';
     ctx.fillStyle = color;
     ctx.globalAlpha = full ? 0.85 : 0.55;
     const s = full ? 1.9 : 1.0;
@@ -189,10 +190,11 @@ export function drawWorldMap(canvas, state, opts = {}) {
     }
   }
 
-  // Zone labels on full map
+  // Zone labels on full map (a few custom offsets keep the crowded 8-zone map readable)
   if (full) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    const LABEL_OFFSETS = { icecrown: -34, duskwood: -16, westfall: 58 };
     for (const id of ZONE_IDS) {
       const z = ZONES[id];
       const lx = px(z.center.x);
@@ -201,7 +203,7 @@ export function drawWorldMap(canvas, state, opts = {}) {
       ctx.font = id === 'crossroads' ? '600 11px Inter, sans-serif' : '700 14px Cinzel, Georgia, serif';
       const wText = ctx.measureText(label).width;
       ctx.fillStyle = 'rgba(8,10,18,0.62)';
-      const boxY = id === 'crossroads' ? ly + 12 : ly + z.radius * scale * 0.62;
+      const boxY = id === 'crossroads' ? ly + 12 : ly + (LABEL_OFFSETS[id] ?? z.radius * scale * 0.62);
       const bx = lx;
       ctx.beginPath();
       ctx.roundRect(bx - wText / 2 - 6, boxY - 10, wText + 12, 20, 6);

@@ -129,9 +129,11 @@ function TargetFrame({ state }) {
             {Math.ceil(target.hp)} / {fmt(target.maxHp)} HP
           </span>
         </div>
-        {target.enraged && (
+        {(target.enraged || target.shield > 0 || target.frenzyTimer > 0) && (
           <div className="target-flags">
-            <span className="flag enraged">💢 Enraged</span>
+            {target.enraged && <span className="flag enraged">💢 Enraged</span>}
+            {target.frenzyTimer > 0 && <span className="flag frenzy">😡 Frenzy</span>}
+            {target.shield > 0 && <span className="flag shield">🛡 Shield {Math.ceil(target.shield)}</span>}
           </div>
         )}
         {(target.dots.length > 0 || target.debuffs.length > 0) && (

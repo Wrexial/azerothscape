@@ -281,6 +281,34 @@ async function main() {
     await ev(`document.querySelector('.modal-close').click(); true`);
     await sleep(200);
 
+    // ======================= 3b. Treasure chests & bounty boards ============
+    const chest = await stateEval(`const e = [...az.renderer.nodeObjs.values()].find((n) => n.node.kind === 'chest' && n.node.zoneId === 'elwynn'); return { id: e.node.id, x: e.node.x, z: e.node.z };`);
+    await tp(chest.x, chest.z + 6.5);
+    await sleep(400);
+    const goldBeforeChest = await stateEval(`return s.gold;`);
+    check('3D click dispatched on treasure chest', await clickEntity('node', chest.id, 0));
+    await waitFor(() => stateEval(`return s.stats.chestsOpened >= 1;`), 12000, 'chest opened');
+    check(
+      'Treasure chest opens for loot and gold',
+      await stateEval(`return s.stats.chestsOpened >= 1 && s.gold > ${goldBeforeChest};`),
+    );
+    const boardNpc = await stateEval(`const e = az.renderer.npcObjs.find((n) => n.npc.id === 'npc_elwynn_board'); return { x: e.npc.x, z: e.npc.z };`);
+    await tp(boardNpc.x, boardNpc.z + 7);
+    await sleep(250);
+    await ev(`document.querySelector('.plate-npc[data-id="npc_elwynn_board"]')?.click(); true`);
+    await waitFor(() => ev(`!!document.querySelector('.npc-modal.bounty-modal')`), 4000, 'bounty board dialog');
+    check(
+      'Bounty board lists repeatable bounties',
+      await ev(`document.querySelectorAll('.bounty-modal .bounty-pill').length >= 2 && [...document.querySelectorAll('.bounty-modal .gold-btn')].some((b) => b.textContent.includes('Accept Bounty'))`),
+    );
+    await sleep(250);
+    await screenshot('04b-bounties');
+    await ev(`(() => { const btn = [...document.querySelectorAll('.bounty-modal .gold-btn')].find((b) => b.textContent.includes('Accept Bounty')); if (btn) btn.click(); return true; })()`);
+    await waitFor(() => stateEval(`return Object.keys(s.quests.active).some((id) => id.startsWith('b_'));`), 3000, 'bounty accepted');
+    check('Accepting a bounty adds it to the quest tracker', await ev(`document.querySelector('.tracker-quest') !== null`));
+    await ev(`document.querySelector('.modal-close').click(); true`);
+    await sleep(200);
+
     // ======================= 4. Level to 10 & choose spec in UI ============
     await stateEval(`az.engine.addCharXp(s, ${totalXpForLevel(10)}); return s.level;`);
     await waitFor(() => stateEval(`return s.level >= 10;`), 4000, 'level 10');
@@ -451,7 +479,7 @@ async function main() {
     await press('m', 'KeyM');
     await waitFor(() => ev(`!!document.querySelector('.map-layout')`), 5000, 'world map');
     await sleep(350);
-    check('World map renders 6 flight destinations', await ev(`document.querySelectorAll('.flight-row').length === 6`));
+    check('World map renders 8 flight destinations', await ev(`document.querySelectorAll('.flight-row').length === 8`));
     await screenshot('10-map');
     const goldBeforeFlight = await stateEval(`return s.gold;`);
     await ev(`(() => { const row = [...document.querySelectorAll('.flight-row')].find((r) => r.textContent.includes('Razor Hill')); const btn = row?.querySelector('.gold-btn'); if (btn) btn.click(); return true; })()`);
@@ -462,6 +490,27 @@ async function main() {
       await stateEval(`return s.gold < ${goldBeforeFlight} && s.visited.includes('durotar');`) && (await ev(`!document.querySelector('.map-layout')`)),
     );
     await screenshot('11-durotar');
+
+    // ======================= 8b. New zones: Westfall & Duskwood =============
+    await stateEval(`s.gold = 150; return s.gold;`);
+    await press('m', 'KeyM');
+    await waitFor(() => ev(`!!document.querySelector('.map-layout')`), 5000, 'world map 2');
+    await ev(`(() => { const row = [...document.querySelectorAll('.flight-row')].find((r) => r.textContent.includes('Sentinel Hill')); row?.querySelector('.gold-btn')?.click(); return true; })()`);
+    await waitFor(() => stateEval(`return s.position.z > 110 && Math.abs(s.position.x) < 20;`), 4000, 'flight to Westfall');
+    await sleep(1700);
+    await stateEval(`s.toasts.length = 0; return true;`);
+    await sleep(300);
+    check('Flying to Sentinel Hill reaches Westfall', await stateEval(`return s.visited.includes('westfall') && s.position.z > 105;`));
+    await screenshot('11b-westfall');
+    await press('m', 'KeyM');
+    await waitFor(() => ev(`!!document.querySelector('.map-layout')`), 5000, 'world map 3');
+    await ev(`(() => { const row = [...document.querySelectorAll('.flight-row')].find((r) => r.textContent.includes('Darkshire')); row?.querySelector('.gold-btn')?.click(); return true; })()`);
+    await waitFor(() => stateEval(`return s.position.z < -40 && s.position.z > -100 && Math.abs(s.position.x) < 20;`), 4000, 'flight to Duskwood');
+    await sleep(1700);
+    await stateEval(`s.toasts.length = 0; return true;`);
+    await sleep(300);
+    check('Flying to Darkshire reaches Duskwood', await stateEval(`return s.visited.includes('duskwood') && s.position.z < -40;`));
+    await screenshot('11c-duskwood');
 
     // ======================= 9. Icecrown boss fight ========================
     await stateEval(`const st = az.engine.getStats(s); s.hp = st.maxHp; s.resource = st.maxResource; return s.level;`);
@@ -480,6 +529,9 @@ async function main() {
       'Final boss fight runs with abilities + nameplates (no errors)',
       await stateEval(`return s.world.mobs[${JSON.stringify(boss.id)}].hp < s.world.mobs[${JSON.stringify(boss.id)}].maxHp && s.stats.damageDealt > 0;`),
     );
+    // Wait for the boss to cast its signature Frost Blast (exercises mob specials + mob projectiles).
+    await waitFor(() => stateEval(`return s.log.some((l) => l.text.includes('Frost Blast'));`), 12000, 'boss special attack');
+    check('Boss special attacks fire in-game', await stateEval(`return s.log.some((l) => l.text.includes('Frost Blast')) && !s.dead;`));
 
     // ======================= 10. Persistence & errors ======================
     await sleep(1200);

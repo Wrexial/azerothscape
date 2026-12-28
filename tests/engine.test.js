@@ -24,7 +24,7 @@ test('createGame produces a valid starter hero for every class', () => {
     assert.ok(s.inventory.some((e) => e && e.id === 'minorHealingPotion'));
     assert.ok(engine.getHotbar(s).length >= 1);
     for (const a of engine.getHotbar(s)) assert.equal(a.class, cls.id);
-    assert.equal(s.world.mobs && Object.keys(s.world.mobs).length, 80);
+    assert.equal(s.world.mobs && Object.keys(s.world.mobs).length, 145);
     assert.ok(s.world.nodes && Object.keys(s.world.nodes).length > 200);
     if (cls.resource === 'rage' || cls.resource === 'runic') assert.equal(s.resource, 0);
     if (cls.resource === 'mana') assert.ok(s.resource > 0);
@@ -581,7 +581,7 @@ test('save serialization roundtrips game state', () => {
   assert.equal(loaded.equipment.helm.id, 'tinHelm');
   assert.equal(loaded.inventory.length, engine.INV_SIZE);
   assert.equal(engine.countItem(loaded, 'copperOre'), 12);
-  assert.equal(Object.keys(loaded.world.mobs).length, 80);
+  assert.equal(Object.keys(loaded.world.mobs).length, 145);
   assert.ok(Object.keys(loaded.world.nodes).length > 200);
   assert.ok(loaded.hp <= engine.getStats(loaded).maxHp);
   // New state runs cleanly.

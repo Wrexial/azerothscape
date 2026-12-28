@@ -266,6 +266,49 @@ for (const t of FISH_TIERS) {
   });
 }
 
+// Meats & cooked meals (drops from beasts)
+addItem('rawBoarMeat', {
+  name: 'Raw Boar Meat',
+  icon: '🥩',
+  type: 'meat',
+  value: 3,
+  desc: 'Fresh boar meat. Roast it at a cooking fire.',
+});
+addItem('roastedBoar', {
+  name: 'Roasted Boar',
+  icon: '🍖',
+  type: 'consumable',
+  value: 9,
+  desc: 'Restores 22% health.',
+  use: { healPct: 0.22 },
+});
+addItem('rawWolfMeat', {
+  name: 'Raw Wolf Meat',
+  icon: '🥩',
+  type: 'meat',
+  value: 4,
+  desc: 'Lean wolf meat. Grill it into a hearty steak.',
+});
+addItem('grilledWolfSteak', {
+  name: 'Grilled Wolf Steak',
+  icon: '🍖',
+  type: 'consumable',
+  value: 11,
+  desc: 'Restores 26% health.',
+  use: { healPct: 0.26 },
+});
+addItem('heartyStew', {
+  name: 'Hearty Stew',
+  icon: '🍲',
+  type: 'consumable',
+  value: 18,
+  desc: 'Restores 30% health and grants +5% damage for 60 seconds.',
+  use: {
+    healPct: 0.3,
+    buff: { id: 'heartyStew', name: 'Hearty Stew', icon: '🍲', duration: 60, mods: { dmgPct: 0.05 } },
+  },
+});
+
 addItem('arcaneDust', {
   name: 'Arcane Dust',
   icon: '✨',

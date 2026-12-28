@@ -106,16 +106,21 @@ function rawHeight(x, z) {
   const n = fbm(x * 0.018 + 11.3, z * 0.018 - 4.7, 3);
   let h = 2.4 + n * 6.2;
 
+  const biome = ZONES[zone]?.biome || 'plains';
   if (zone === 'crossroads') {
     h = 2.6 + n * 2.4;
-  } else if (zone === 'desert') {
+  } else if (biome === 'desert') {
     h += Math.sin(x * 0.07 + fbm(x * 0.03, z * 0.03, 2) * 5) * 1.7 + 1.4;
-  } else if (zone === 'redrock') {
-    h += Math.abs(fbm(x * 0.032 + 2, z * 0.032 + 5, 2) - 0.45) * 8;
-  } else if (zone === 'snow') {
-    h += (fbm(x * 0.03 - 8, z * 0.03 + 9, 2) - 0.3) * 7;
-  } else if (zone === 'darkforest') {
+  } else if (biome === 'redrock') {
+    h += Math.abs(fbm(x * 0.032 + 2, z * 0.032 + 5, 2) - 0.45) * 7;
+  } else if (biome === 'snow') {
+    h += (fbm(x * 0.03 - 8, z * 0.03 + 9, 2) - 0.3) * 6.5;
+  } else if (biome === 'darkforest') {
     h += (fbm(x * 0.04 + 7, z * 0.04 - 2, 2) - 0.4) * 3.5;
+  } else if (biome === 'farmland') {
+    h += (fbm(x * 0.03 + 4, z * 0.03 - 3, 2) - 0.5) * 2.2;
+  } else if (biome === 'duskwood') {
+    h += (fbm(x * 0.04 + 6, z * 0.04 + 3, 2) - 0.45) * 4.8;
   }
 
   // Carve lakes.
@@ -201,7 +206,7 @@ for (const spec of NODE_PLACEMENTS) {
   const maxDist = spec.max ?? zone.radius * 0.86;
   let placed = 0;
   let attempts = 0;
-  while (placed < spec.count && attempts < 160) {
+  while (placed < spec.count && attempts < 420) {
     attempts += 1;
     const angle = nodeRng() * Math.PI * 2;
     const dist = minDist + nodeRng() * Math.max(1, maxDist - minDist);
@@ -212,7 +217,7 @@ for (const spec of NODE_PLACEMENTS) {
     if (inLake(x, z)) continue;
     if (tooCloseToHub(x, z, 4)) continue;
     if (heightAt(x, z) < 1.1) continue;
-    if (!spotIsFree(x, z, 4.2)) continue;
+    if (!spotIsFree(x, z, 3.7)) continue;
 
     const node = {
       id: `n_${nodeSeq++}`,
@@ -278,7 +283,7 @@ for (const zoneId of ZONE_IDS) {
   const zone = ZONES[zoneId];
   const scale = zone.hubScale || 1;
   const names = NPC_DEFS[zoneId];
-  for (const role of ['quest', 'vendor', 'banker', 'flight']) {
+  for (const role of ['quest', 'vendor', 'banker', 'flight', 'board']) {
     const off = HUB_OFFSETS[role];
     const x = zone.center.x + off.x * scale;
     const z = zone.center.z + off.z * scale;
@@ -328,7 +333,7 @@ function mobSpotValid(x, z, zoneId) {
   if (tooCloseToHub(x, z, 4)) return false;
   if (heightAt(x, z) < 0.9) return false;
   for (const m of MOB_SPAWNS) {
-    if (Math.hypot(x - m.x, z - m.z) < 7) return false;
+    if (Math.hypot(x - m.x, z - m.z) < 6.2) return false;
   }
   return true;
 }
@@ -340,10 +345,12 @@ for (const zoneId of Object.keys(ZONE_MOB_TYPES)) {
     const def = MOB_TYPES[type];
     let placed = 0;
     let attempts = 0;
-    while (placed < SPAWNS_PER_TYPE && attempts < 160) {
+    while (placed < SPAWNS_PER_TYPE && attempts < 500) {
       attempts += 1;
       const angle = mobRng() * Math.PI * 2;
-      const dist = 34 + mobRng() * (zone.radius * 0.86 - 34);
+      const minD = 30;
+      const maxD = Math.max(minD + 4, zone.radius * 0.88);
+      const dist = minD + mobRng() * (maxD - minD);
       const x = zone.center.x + Math.cos(angle) * dist;
       const z = zone.center.z + Math.sin(angle) * dist;
       if (!mobSpotValid(x, z, zoneId)) continue;
@@ -365,7 +372,7 @@ for (const zoneId of Object.keys(ZONE_MOB_TYPES)) {
   let dist = cfg.bossDist;
   let bx = 0;
   let bz = 0;
-  for (let i = 0; i < 60; i += 1) {
+  for (let i = 0; i < 140; i += 1) {
     bx = zone.center.x + Math.cos(bAngle) * dist;
     bz = zone.center.z + Math.sin(bAngle) * dist;
     if (mobSpotValid(bx, bz, zoneId)) break;

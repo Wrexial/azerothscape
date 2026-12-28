@@ -1170,6 +1170,24 @@ textarea {
   border-radius: 6px;
   padding: 1px 6px;
 }
+.flag.frenzy {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.flag.shield {
+  font-size: 10px;
+  font-weight: 700;
+  color: #bae6fd;
+  background: rgba(125, 211, 252, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
 .effect-chips {
   display: flex;
   gap: 4px;
@@ -3011,6 +3029,9 @@ textarea {
 .dot.dig {
   background: #fde68a;
 }
+.dot.chest {
+  background: #ff8a4c;
+}
 .flight-list {
   min-width: 0;
   display: flex;
@@ -3410,6 +3431,36 @@ textarea {
   font-family: Cinzel, Georgia, serif;
   font-size: 14px;
   color: #ffe4a3;
+}
+.npc-quest-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.req-pill.bounty-pill {
+  background: rgba(167, 139, 250, 0.18);
+  color: #ddd6fe;
+}
+.cooldown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cooldown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #b8b2cc;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 8px;
+  padding: 5px 9px;
+}
+.cooldown-row b {
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
 }
 .npc-quest .gold-btn {
   margin-top: 8px;

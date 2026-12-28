@@ -710,7 +710,39 @@ textarea {
   will-change: transform;
   font-family: Inter, sans-serif;
   line-height: 1.2;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+}
+/* Generous invisible tap area around each nameplate. */
+.plate::after {
+  content: '';
+  position: absolute;
+  inset: -7px -10px;
+}
+.plate-mob,
+.plate-npc,
+.plate-station {
+  z-index: 2;
+}
+.plate-node {
+  z-index: 1;
+}
+.plate-mob:hover .plate-name {
+  border-color: rgba(255, 214, 107, 0.85);
+  box-shadow: 0 0 12px rgba(255, 214, 107, 0.35);
+  background: rgba(30, 24, 14, 0.8);
+}
+.plate-npc:hover .plate-npc-inner {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(255, 214, 107, 0.4);
+  background: rgba(30, 22, 14, 0.9);
+}
+.plate-station:hover span,
+.plate-node:hover span {
+  border-color: var(--gold);
+  color: #fff7e6;
+  box-shadow: 0 0 10px rgba(255, 214, 107, 0.32);
 }
 .plate-name {
   font-weight: 700;

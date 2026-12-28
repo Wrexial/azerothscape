@@ -162,7 +162,7 @@ export class WorldRenderer {
     this.swingTimer = 0;
     this.hoverPos = null;
     this.hoverTimer = 0;
-    this.pointerInfo = { x: 0, y: 0, down: false, moved: false, button: 0, startTime: 0, lastX: 0, lastY: 0, id: null };
+    this.pointerInfo = { x: 0, y: 0, down: false, moved: false, button: 0, startTime: 0, lastX: 0, lastY: 0, id: null, pointerType: 'mouse' };
     this.activePointers = new Map();
     this.pinchDist = 0;
     this.pinchMid = null;
@@ -334,7 +334,7 @@ export class WorldRenderer {
       group.rotation.y = spawn.rot || 0;
       this.tagPick(group, 'mob', spawn.id);
       this.scene.add(group);
-      const plate = this.createMobPlate(def);
+      const plate = this.createMobPlate(def, spawn.id);
       const entry = {
         id: spawn.id,
         group,
@@ -366,6 +366,12 @@ export class WorldRenderer {
       const plate = document.createElement('div');
       plate.className = 'plate plate-npc';
       plate.innerHTML = `<span class="plate-npc-inner"><span class="npc-role-icon">${meta.icon}</span><b>${npc.name}</b><em class="plate-marker"></em></span>`;
+      plate.dataset.kind = 'npc';
+      plate.dataset.id = npc.id;
+      plate.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        this.callbacks.onInteract?.('npc', npc.id);
+      });
       this.labelLayer.appendChild(plate);
       this.npcObjs.push({ npc, group, plate, marker: plate.querySelector('.plate-marker'), emblem: group.userData.emblem, phase: npc.x * 0.1 });
     }
@@ -381,6 +387,12 @@ export class WorldRenderer {
       const plate = document.createElement('div');
       plate.className = 'plate plate-station';
       plate.innerHTML = `<span>${icon} ${station.label}</span>`;
+      plate.dataset.kind = 'station';
+      plate.dataset.id = station.id;
+      plate.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        this.callbacks.onInteract?.('station', station.id);
+      });
       this.labelLayer.appendChild(plate);
       this.stationObjs.push({
         station,
@@ -537,11 +549,17 @@ export class WorldRenderer {
   // DOM plates
   // =======================================================================
 
-  createMobPlate(def) {
+  createMobPlate(def, mobId) {
     const el = document.createElement('div');
     el.className = `plate plate-mob${def.elite ? ' is-elite' : ''}`;
     el.innerHTML = `<span class="plate-name">${def.elite ? '<span class="plate-elite">☠</span>' : ''}${def.name} <em>Lv ${def.level}</em></span><div class="plate-bar"><i></i></div>`;
     el.style.display = 'none';
+    el.dataset.kind = 'mob';
+    el.dataset.id = mobId;
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      this.callbacks.onInteract?.('mob', mobId);
+    });
     this.labelLayer.appendChild(el);
     return el;
   }
@@ -551,6 +569,12 @@ export class WorldRenderer {
     el.className = 'plate plate-node';
     el.innerHTML = `<span>${entry.def.icon} ${entry.def.name}</span>`;
     el.style.display = 'none';
+    el.dataset.kind = 'node';
+    el.dataset.id = entry.node.id;
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      this.callbacks.onInteract?.('node', entry.node.id);
+    });
     this.labelLayer.appendChild(el);
     entry.plate = el;
     return el;
@@ -581,6 +605,7 @@ export class WorldRenderer {
           moved: false,
           button: e.button,
           startTime: performance.now(),
+          pointerType: e.pointerType || 'mouse',
         };
       } else if (this.activePointers.size === 2) {
         const pts = [...this.activePointers.values()];
@@ -621,7 +646,7 @@ export class WorldRenderer {
       pi.lastY = e.clientY;
       pi.x = e.clientX;
       pi.y = e.clientY;
-      if (!pi.moved && Math.hypot(e.clientX - pi.startX, e.clientY - pi.startY) > 5) pi.moved = true;
+      if (!pi.moved && Math.hypot(e.clientX - pi.startX, e.clientY - pi.startY) > 8) pi.moved = true;
       if (pi.moved) {
         this.yaw -= dx * 0.0062;
         this.pitch = clamp(this.pitch + dy * 0.0042, 0.18, 1.32);
@@ -635,11 +660,11 @@ export class WorldRenderer {
         const pi = this.pointerInfo;
         pi.down = false;
         const elapsed = performance.now() - pi.startTime;
-        if (!pi.moved && elapsed < 600 && pi.button === 0) {
-          this.handleClick(e.clientX, e.clientY);
+        if (!pi.moved && elapsed < 700 && pi.button === 0) {
+          this.handleClick(e.clientX, e.clientY, e.pointerType || pi.pointerType || 'mouse');
         }
         if (this.activePointers.size === 0) {
-          this.pointerInfo = { x: 0, y: 0, startX: 0, startY: 0, down: false, moved: false, button: 0, startTime: 0, lastX: 0, lastY: 0, id: null };
+          this.pointerInfo = { x: 0, y: 0, startX: 0, startY: 0, down: false, moved: false, button: 0, startTime: 0, lastX: 0, lastY: 0, id: null, pointerType: 'mouse' };
           this.pinchMid = null;
           this.pinchDist = 0;
         }
@@ -692,23 +717,98 @@ export class WorldRenderer {
     };
   }
 
-  pickAt(clientX, clientY) {
+  /**
+   * Forgiving interaction pick: try an exact mesh raycast first, then fall back
+   * to a generous screen-space proximity check so clicking near a tree, ore
+   * vein, monster or NPC still counts. `pad` adds extra pixels for touch.
+   */
+  pickAt(clientX, clientY, opts = {}) {
     const ndc = this.ndcFromClient(clientX, clientY);
     this.raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), this.camera);
     const hits = this.raycaster.intersectObjects(this.pickables, true);
     for (const hit of hits) {
-      if (hit.distance > 90) break;
+      if (hit.distance > 95) break;
       let o = hit.object;
       while (o) {
-        if (o.userData?.pick) return { pick: o.userData.pick, distance: hit.distance };
+        if (o.userData?.pick) return { pick: o.userData.pick, distance: hit.distance, exact: true };
         o = o.parent;
       }
     }
-    return null;
+    return this.pickNearScreen(clientX, clientY, opts.pad || 0);
   }
 
-  handleClick(clientX, clientY) {
-    const hit = this.pickAt(clientX, clientY);
+  /** Screen-space proximity picking using each object's projected radius. */
+  pickNearScreen(clientX, clientY, pad = 0) {
+    const state = this._state;
+    if (!state) return null;
+    const cam = this.camera.position;
+    const focal = (this.height || 900) / 2 / Math.tan((this.camera.fov * Math.PI) / 360);
+    let best = null;
+    const consider = (kind, id, wx, wy, wz, worldRadius, priority = 0, maxDist = 72) => {
+      const dx = wx - cam.x;
+      const dy = wy - cam.y;
+      const dz = wz - cam.z;
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist > maxDist || dist < 0.4) return;
+      const sp = this.projectPoint(wx, wy, wz);
+      if (!sp) return;
+      const screenRadius = Math.max(12, (worldRadius * focal) / dist);
+      const clickDist = Math.hypot(sp.x - clientX, sp.y - clientY);
+      const reach = screenRadius + 9 + pad;
+      if (clickDist > reach) return;
+      let score = clickDist / reach - priority + Math.min(0.25, dist / 400);
+      if (!best || score < best.score) {
+        best = { pick: { kind, id }, distance: dist, screenRadius, screenDist: clickDist, score };
+      }
+    };
+    // Monsters (only living, visible ones)
+    for (const [id, entry] of this.mobObjs) {
+      const mob = state.world.mobs[id];
+      if (!mob || !mob.alive || !entry.group.visible) continue;
+      const p = entry.group.position;
+      const sc = entry.baseScale || 1;
+      consider('mob', id, p.x, p.y + 0.95 * sc, p.z, 1.25 * sc + (entry.def.elite ? 0.25 : 0), 0.18, 72);
+    }
+    // NPCs
+    for (const entry of this.npcObjs) {
+      const p = entry.group.position;
+      consider('npc', entry.npc.id, p.x, p.y + 1.2, p.z, 1.05, 0.16, 60);
+    }
+    // Stations
+    for (const entry of this.stationObjs) {
+      const p = entry.group.position;
+      consider('station', entry.station.id, p.x, p.y + 0.85, p.z, 1.35, 0.12, 50);
+    }
+    // Resource nodes & fishing spots
+    for (const [id, entry] of this.nodeObjs) {
+      const def = entry.def;
+      const ns = state.world.nodes[id];
+      if (def.charges > 0 && ns && ns.charges <= 0) continue;
+      const p = entry.group.position;
+      const sc = entry.baseScale || 1;
+      let yOff = 0.75 * sc;
+      let rad = 1.0 * sc;
+      if (def.kind === 'tree') {
+        yOff = 2.1 * sc;
+        rad = 1.7 * sc;
+      } else if (def.kind === 'fish') {
+        yOff = 0.06;
+        rad = 1.15;
+      } else if (def.kind === 'herb') {
+        yOff = 0.5 * sc;
+        rad = 0.78;
+      } else if (def.kind === 'dig') {
+        yOff = 0.45 * sc;
+        rad = 1.05;
+      }
+      consider('node', id, p.x, p.y + yOff, p.z, rad, 0, 70);
+    }
+    return best;
+  }
+
+  handleClick(clientX, clientY, pointerType = 'mouse') {
+    const pad = pointerType === 'touch' || pointerType === 'pen' ? 14 : 0;
+    const hit = this.pickAt(clientX, clientY, { pad });
     if (hit) {
       this.callbacks.onInteract?.(hit.pick.kind, hit.pick.id);
       return;

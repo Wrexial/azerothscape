@@ -255,6 +255,12 @@ async function main() {
     check('Accepting a quest adds it to the tracker', await ev(`document.querySelector('.tracker-quest') !== null`));
     await ev(`document.querySelector('.modal-close').click(); true`);
     await sleep(200);
+    // Nameplates are clickable too (much bigger tap target than the 3D model).
+    await ev(`document.querySelector('.plate-npc[data-id="npc_elwynn_quest"]')?.click(); true`);
+    await waitFor(() => ev(`!!document.querySelector('.npc-modal')`), 4000, 'nameplate opens NPC dialog');
+    check('Clicking an NPC nameplate opens its dialog', await ev(`!!document.querySelector('.plate-npc[data-id="npc_elwynn_quest"]') && !!document.querySelector('.npc-modal')`));
+    await ev(`document.querySelector('.modal-close').click(); true`);
+    await sleep(200);
 
     // ======================= 4. Level to 10 & choose spec in UI ============
     await stateEval(`az.engine.addCharXp(s, ${totalXpForLevel(10)}); return s.level;`);
@@ -272,9 +278,28 @@ async function main() {
     // ======================= 5. Fight a forest wolf in 3D ==================
     const wolf = await stateEval(`const e = [...az.renderer.mobObjs.values()].find((m) => m.spawn.type === 'forestWolf'); return { id: e.id, x: e.spawn.x, z: e.spawn.z };`);
     await tp(wolf.x, wolf.z + 9);
-    check('3D click dispatched on forest wolf', await clickEntity('mob', wolf.id, 0));
-    await waitFor(() => stateEval(`return s.targetId === ${JSON.stringify(wolf.id)};`), 4000, 'wolf targeted via 3D click');
-    check('Clicking a 3D monster targets it', true);
+    const wscreen = await screenOf('mob', wolf.id, 0);
+    // Hover feedback: moving the mouse over the wolf turns the cursor into a pointer.
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: wscreen.x, y: wscreen.y });
+    await sleep(350);
+    check('Hovering an interactable shows a pointer cursor', await ev(`document.querySelector('.game-canvas').style.cursor === 'pointer'`));
+    // Forgiving click: find a pixel that misses the exact mesh but is within the wolf's
+    // generous screen-space hit area, then click it via real mouse events.
+    const forgiving = await ev(`(() => {
+      const az = window.__AZ__; const p = az.renderer.pickPoint('mob', ${JSON.stringify(wolf.id)});
+      const s = az.renderer.projectPoint(p.x, p.y, p.z);
+      for (const [dx, dy] of [[30, 0], [-30, 0], [0, 28], [0, -28], [28, 24], [-28, 24], [28, -24], [-28, -24]]) {
+        const hit = az.renderer.pickAt(s.x + dx, s.y + dy, { pad: 0 });
+        if (hit && !hit.exact && hit.pick.kind === 'mob' && hit.pick.id === ${JSON.stringify(wolf.id)}) {
+          return { x: s.x + dx, y: s.y + dy };
+        }
+      }
+      return null;
+    })()`);
+    check('Near-click proximity picks the wolf even off its mesh', !!forgiving);
+    if (forgiving) await clickAt(forgiving.x, forgiving.y);
+    await waitFor(() => stateEval(`return s.targetId === ${JSON.stringify(wolf.id)};`), 4000, 'wolf targeted via forgiving click');
+    check('Clicking near a monster (not its exact mesh) targets it', true);
     await press('1', 'Digit1'); // fireball
     await sleep(500);
     await press('1', 'Digit1');

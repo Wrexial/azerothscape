@@ -48,7 +48,7 @@ Built with **React 18 + Three.js + Vite**, fully client-side, saved automaticall
 - **True 3D, no game engine needed** — procedural low-poly terrain, water, clouds, biome-coloured vertex terrain and a third-person orbit camera built with Three.js.
 - **Six zones, one seamless continent**: The Crossroads (central hub), Elwynn Vale (lush forest, Lv 1–10), Durotar Wastes (red canyons, Lv 8–20), Ashenvale Glade (dark twilight forest, Lv 18–32), Tanaris Dunes (desert, Lv 30–46) and Icecrown Peaks (frozen mountains, Lv 46–60). Each zone has its own sky, fog, terrain palette, trees, mobs and mood.
 - **Towns with landmarks**: every hub has a quest giver, vendor, banker, flight master, furnace, anvil, cooking fire, a glowing rune shrine, lamp posts, crates, barrels, houses and a flight roost. Click stations to jump straight into crafting.
-- **Click-to-move, RuneScape style**: click the ground to walk, click trees/ore/herbs/fishing ripples/dig sites to gather, click monsters to attack, click NPCs to talk. Also supports WASD, camera orbit (drag / Q / E), zoom (wheel / pinch), and touch.
+- **Click-to-move, RuneScape style**: click the ground to walk, click trees/ore/herbs/fishing ripples/dig sites to gather, click monsters to attack, click NPCs to talk. Picking is forgiving: exact mesh raycasts fall back to generous screen-space hit areas around each object, nameplates are clickable directly (with glowing hover feedback), and the cursor turns into a pointer over anything interactable — on desktop and with extra touch padding on mobile. Also supports WASD, camera orbit (drag / Q / E), zoom (wheel / pinch), and touch.
 - **Atmosphere**: zone-blended sky and fog, animated water, drifting clouds, swaying trees, rippling fishing spots, flickering fires, rotating rune crystals, and glowing spell effects.
 
 ### 13 classes · 175 abilities
@@ -156,7 +156,7 @@ npm run preview   # preview the build
 npm run smoke     # build + headless Chrome/Edge end-to-end playthrough (screenshots to smoke-out/)
 ```
 
-`npm run smoke` needs Chrome or Edge installed (set `CHROME_PATH` if it is somewhere unusual). It starts a local preview, drives the real 3D game through CDP and checks 22 behaviours including 3D click raycasting, gathering, quests, UI panels, flight paths, boss combat, persistence and zero console errors.
+`npm run smoke` needs Chrome or Edge installed (set `CHROME_PATH` if it is somewhere unusual). It starts a local preview, drives the real 3D game through CDP and checks 24 behaviours including 3D click raycasting, forgiving near-click picking, clickable nameplates, hover cursor feedback, gathering, quests, UI panels, flight paths, boss combat, persistence and zero console errors.
 
 ### Deploying
 
@@ -218,7 +218,7 @@ azerothscape/
 - **23 node:test tests** (unit + data integrity) run in ~0.2s:
   - data tests validate every ability, spec, item, recipe, quest, giver, mob spawn, node placement, lake, zone and reward reference.
   - engine tests cover all 13 class starter kits (including dedicated Demon Hunter, Monk, Evoker resources, Chi finishers, ox pet, specs and hotbar-size tests), levelling/spec/talents, auto-attack combat + loot + respawns, ability costs/GCD/cooldowns/range/DoTs, shield/HoT/buff interactions, rogue combo points, AoE, gathering/depletion/respawn/quest completion, fishing + cooking + alchemy + consumables, smithing + gear + disenchanting + scrolls, overflow/bank/vendoring, travel/hearthstone/mount restrictions, death/release, pets/expiry, boss enrage, save round-trips and ability reachability at level 60.
-- **Browser smoke test** (`npm run smoke`) verifies the real build in headless Chrome/Edge with WebGL and 22 end-to-end checks; see `scripts/smoke.mjs`.
+- **Browser smoke test** (`npm run smoke`) verifies the real build in headless Chrome/Edge with WebGL and 24 end-to-end checks; see `scripts/smoke.mjs`.
 
 ---
 

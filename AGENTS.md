@@ -60,3 +60,11 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm test`, `npm run build` on No
 - Netlify site: `azerothscape` → https://azerothscape.netlify.app (linked via `.netlify/state.json`, which is git-ignored). `netlify.toml`: build `npm run build`, publish `dist`, Node 20, SPA redirect `/* → /index.html`, immutable caching for `/assets/*`.
 - Continuous deployment is linked: the site has a GitHub deploy key and a repo webhook (`https://api.netlify.com/hooks/github`), so pushing to `main` automatically runs a Netlify build. For a manual deploy: `npm run build && netlify deploy --prod --dir=dist`.
 - Never commit `dist/`, `node_modules/`, `.netlify/`, `smoke-out/`, or `.env*`.
+
+## Auto-commit & push to GitHub
+
+- After completing any task or change in this repo, automatically commit your work and push it to GitHub (`origin`, current branch, normally `main`).
+- Before committing, run the relevant tests/build/lint checks (see above) and make sure they pass.
+- Stage only the files you changed. Never commit ignored/generated output, `.env*` or secrets.
+- Use a clear, concise commit message describing the change.
+- If the push fails (credentials, network, rejected branch), leave the commit in place and report the failure so the user can resolve it.

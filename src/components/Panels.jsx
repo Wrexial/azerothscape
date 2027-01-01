@@ -1399,6 +1399,9 @@ function HelpPanel({ state, actions, close, openModal }) {
           <div className="help-links">
             <span>Built with React + Three.js + Vite</span>
             <span>Hosted on Netlify · Source on GitHub</span>
+            <a className="discord-link" href="https://discord.gg/as4nU8eVaw" target="_blank" rel="noopener noreferrer">
+              💬 Playtesting new builds? Join the Alias Games Discord →
+            </a>
           </div>
         </div>
       </div>

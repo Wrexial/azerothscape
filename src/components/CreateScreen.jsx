@@ -202,6 +202,10 @@ export default function CreateScreen({ onStart, hasSave }) {
         <footer className="create-footer">
           Fan-made, non-commercial project. World of Warcraft and its characters are trademarks of Blizzard Entertainment. This project is not
           affiliated with or endorsed by Blizzard.
+          <br />
+          <a className="discord-link" href="https://discord.gg/as4nU8eVaw" target="_blank" rel="noopener noreferrer">
+            💬 Playtesting new builds? Join the Alias Games Discord →
+          </a>
         </footer>
       </div>
     </div>

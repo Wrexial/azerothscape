@@ -3541,6 +3541,17 @@ textarea {
   margin-top: 10px;
 }
 
+.discord-link {
+  color: #c9a94a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.discord-link:hover {
+  color: #ffe08a;
+  text-decoration: underline;
+}
+
 /* ------------------------------ Keybinds --------------------------------- */
 
 .keybinds-topline {
